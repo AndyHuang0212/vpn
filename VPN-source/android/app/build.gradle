@@ -15,8 +15,8 @@ android {
         applicationId = 'io.github.andyhuang0212.vpn'
         minSdk = 26
         targetSdk = 36
-        versionCode = 10000
-        versionName = '1.0.0'
+        versionCode = 10001
+        versionName = '1.0.1'
     }
     buildFeatures {
         buildConfig = true
@@ -47,6 +47,7 @@ android {
 dependencies {
     implementation 'com.wireguard.android:tunnel:1.0.20260102'
     implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+    implementation 'androidx.core:core:1.16.0'   // 掃描畫面會用到，但上面的函式庫沒有自動帶入，少了會閃退
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
     testImplementation 'junit:junit:4.13.2'
 }

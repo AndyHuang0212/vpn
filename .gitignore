@@ -26,6 +26,7 @@ build/
 # 暫存檔
 *.log
 *.tmp
+*~
 ~$*
 .DS_Store
 Thumbs.db

@@ -22,6 +22,11 @@ public class VpnTest {
     }
 
     @Test
+    public void scannerDependencyIsPackaged() throws Exception {   // 少了它，按「掃描 QR code」會閃退
+        Class.forName("androidx.core.content.ContextCompat", false, getClass().getClassLoader());
+    }
+
+    @Test
     public void rejectsBadConf() {
         for (String s : new String[]{"", "hello", "[Interface]\nPrivateKey = x", CONF.replace("Endpoint", "# Endpoint")})
             assertThrows(Exception.class, () -> Vpn.parse(s));
