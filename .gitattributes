@@ -1,0 +1,2 @@
+# 不做換行轉換：install.sh、gradlew 在 Linux 上執行，必須是 LF
+* -text

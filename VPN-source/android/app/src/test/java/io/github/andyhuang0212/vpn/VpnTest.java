@@ -1,0 +1,34 @@
+package io.github.andyhuang0212.vpn;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+
+import com.wireguard.config.Config;
+
+import org.junit.Test;
+
+public class VpnTest {
+    private static final String KEY = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=";
+    private static final String CONF = "# VPN = Tokyo\r\n[Interface]\r\nPrivateKey = " + KEY + "\r\nAddress = 10.77.0.5/32, fd12::5/128\r\nDNS = 1.1.1.1\r\nMTU = 1380\r\n\r\n"
+            + "[Peer]\r\nPublicKey = " + KEY + "\r\nPresharedKey = " + KEY + "\r\nAllowedIPs = 0.0.0.0/0, ::/0\r\nEndpoint = 203.0.113.10:51820\r\nPersistentKeepalive = 25\r\n";
+
+    @Test
+    public void parsesServerConf() throws Exception {
+        Config c = Vpn.parse(CONF);
+        assertEquals("10.77.0.5", Vpn.address(c, true));
+        assertEquals("10.77.0.1:8778", Vpn.apiHost(c));
+        assertEquals("Tokyo", Vpn.name(CONF));
+        assertEquals("VPN", Vpn.name("[Interface]"));
+    }
+
+    @Test
+    public void rejectsBadConf() {
+        for (String s : new String[]{"", "hello", "[Interface]\nPrivateKey = x", CONF.replace("Endpoint", "# Endpoint")})
+            assertThrows(Exception.class, () -> Vpn.parse(s));
+    }
+
+    @Test
+    public void tokenMatchesServer() throws Exception {   // 和 pc、server 的結果要一樣
+        assertEquals("cwUMlyb1tXtwPb3YkEiR8_zAZuGBUSyAymE8b6IkQDw", Vpn.token(new byte[32]));
+    }
+}

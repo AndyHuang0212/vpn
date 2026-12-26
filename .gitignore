@@ -1,0 +1,32 @@
+# 金鑰與裝置設定檔（含私密金鑰和 VM 位址）
+*.conf
+*.key
+*.ppk
+*.pem
+*.jks
+*.keystore
+signing.properties
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.env
+state.json
+config.json
+vm.conf
+
+# 編譯產生的檔案（build.ps1）
+/VPN-source/pc/ui.html
+/VPN-source/pc/*.exe
+/VPN-source/server/vpnctl*
+/VPN-source/android/app/src/main/assets/index.html
+/VPN-source/android/local.properties
+.gradle/
+build/
+
+# 暫存檔
+*.log
+*.tmp
+~$*
+.DS_Store
+Thumbs.db
+desktop.ini

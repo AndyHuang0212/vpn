@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>VPN</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--text:#172033;--dim:#66708a;--line:#e1e6ef;--accent:#2563eb;--on:#0f9d6b;--warn:#b45309;--err:#d1344b;--soft:#e8eefc}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#192030;--text:#e8ecf5;--dim:#94a0b8;--line:#2a3347;--accent:#5b8cff;--on:#34c991;--warn:#f0a94b;--err:#ff6b7f;--soft:#22304f}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI","Microsoft JhengHei UI",Roboto,"Noto Sans TC",sans-serif;display:flex;flex-direction:column;user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{flex:1;overflow-y:auto;padding:16px;width:100%;max-width:520px;margin:0 auto}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card)}
+nav button{flex:1;padding:12px 0;border:0;background:none;color:var(--dim);font:inherit;cursor:pointer}
+nav button.sel{color:var(--accent);font-weight:600;box-shadow:inset 0 2px var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 8px}
+p{margin:0 0 10px}.dim{color:var(--dim);font-size:13px}.err{color:var(--err)}.warn{color:var(--warn)}
+.btn{font:inherit;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.del{color:var(--err)}.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hero{text-align:center;padding:26px 16px 20px}
+#power{width:148px;height:148px;border-radius:50%;border:6px solid var(--line);background:var(--card);color:var(--dim);cursor:pointer;transition:.2s}
+#power svg{width:58px;height:58px}
+#power.on{border-color:var(--on);color:var(--on)}
+#power.wait{border-color:var(--warn);color:var(--warn);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){#power.wait{animation:none}}
+#label{font-size:21px;font-weight:600;margin-top:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid div span{display:block;color:var(--dim);font-size:12px}.grid div b{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}.row>div{flex:1;min-width:0}.row .dim{overflow-wrap:anywhere}
+.sw{appearance:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0;transition:.15s}
+.sw:after{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.15s}
+.sw:checked{background:var(--on)}.sw:checked:after{left:21px}
+input[type=text],textarea{width:100%;font:inherit;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);user-select:text}
+textarea{min-height:96px;resize:vertical;font-family:Consolas,monospace;font-size:13px}
+.tag{font-size:12px;background:var(--soft);color:var(--accent);border-radius:5px;padding:1px 6px;margin-left:6px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:7px}.dot.on{background:var(--on)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);padding:18px;width:min(420px,92vw);max-height:92vh}
+dialog::backdrop{background:#0008}
+#qr{display:block;width:min(300px,100%);margin:0 auto 10px;background:#fff;border-radius:8px}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:9px;max-width:90vw;opacity:0;pointer-events:none;transition:.2s}
+#toast.show{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <section id="p-setup" hidden>
+    <div class="card"><h2 id="setup-title">安裝背景服務</h2>
+      <p id="setup-text">VPN 需要一個 Windows 背景服務來建立連線。只要安裝一次，之後開關 VPN 都不用再按系統管理員確認。</p>
+      <button class="btn pri" id="setup-go">安裝</button></div>
+  </section>
+
+  <section id="p-import" hidden>
+    <div class="card"><h2>匯入這台裝置的設定</h2>
+      <p class="dim">在 VM 的 vm 按 V 新增裝置，或請管理員在 App 裡新增，就會得到 QR code 和設定檔。一份設定只給一台裝置用。</p>
+      <div class="btns"><button class="btn pri" id="imp-scan">掃描 QR code</button><button class="btn" id="imp-file">選擇設定檔</button></div></div>
+    <div class="card"><h2>或貼上設定內容</h2>
+      <p><textarea id="imp-text" spellcheck="false" placeholder="[Interface]…" aria-label="設定內容"></textarea></p>
+      <button class="btn" id="imp-paste">匯入</button></div>
+  </section>
+
+  <section id="p-home" hidden>
+    <div class="card hero">
+      <button id="power" aria-label="開啟或關閉 VPN"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
+      <div id="label" role="status"></div><div class="dim" id="sub"></div></div>
+    <div class="card grid">
+      <div><span>目前 IP</span><b id="s-ip">—</b></div><div><span>延遲</span><b id="s-ms">—</b></div>
+      <div><span>下載</span><b id="s-rx">—</b></div><div><span>上傳</span><b id="s-tx">—</b></div></div>
+  </section>
+
+  <section id="p-devices" hidden>
+    <div class="card"><h2>新增裝置</h2>
+      <p><input type="text" id="new-name" maxlength="32" placeholder="裝置名稱，例如 phone" aria-label="裝置名稱"></p>
+      <div class="row"><div>管理員<div class="dim">可以在 App 裡管理其他裝置</div></div><input type="checkbox" class="sw" id="new-admin" aria-label="管理員"></div>
+      <button class="btn pri" id="new-go">新增並顯示 QR code</button></div>
+    <div class="card"><h2>裝置</h2><div id="devs"></div></div>
+  </section>
+
+  <section id="p-settings" hidden>
+    <div class="card"><h2>連線</h2>
+      <div class="row"><div>開機時自動連線<div class="dim" id="auto-note"></div></div><input type="checkbox" class="sw" id="set-auto" aria-label="開機時自動連線"></div>
+      <div class="row" id="kill-row"><div>斷線保護<div class="dim">VPN 中斷時阻擋上網，避免真實 IP 外洩；自己按關閉時不會阻擋</div></div><input type="checkbox" class="sw" id="set-kill" aria-label="斷線保護"></div>
+      <div class="row" id="lock-row"><div>斷線保護<div class="dim">由 Android 系統提供：在 VPN 設定按齒輪，開啟「永久連線的 VPN」和「封鎖沒有使用 VPN 的連線」</div></div><button class="btn" id="lock-go">開啟</button></div></div>
+    <div class="card"><h2>分流</h2>
+      <div class="row"><div>區域網路不走 VPN<div class="dim">可以使用家裡的印表機、NAS、路由器</div></div><input type="checkbox" class="sw" id="set-lan" aria-label="區域網路不走 VPN"></div>
+      <div class="row"><div>不走 VPN 的 IP<div class="dim">一行一個 IP 或網段，例如 203.0.113.0/24</div></div></div>
+      <p><textarea id="set-bypass" spellcheck="false" aria-label="不走 VPN 的 IP"></textarea></p>
+      <div class="btns"><button class="btn" id="bypass-save">儲存</button><button class="btn" id="apps-go">不走 VPN 的 App…</button></div></div>
+    <div class="card"><h2>這台裝置</h2><p class="dim" id="about"></p>
+      <div class="btns"><button class="btn" id="re-import">更換設定</button><button class="btn del" id="rm-profile">刪除設定</button><button class="btn del" id="uninstall">解除安裝服務</button></div></div>
+  </section>
+</main>
+<nav id="nav" hidden><button data-p="home">連線</button><button data-p="devices" id="nav-dev">裝置</button><button data-p="settings">設定</button></nav>
+
+<dialog id="d-conf"><h2 id="c-title"></h2><img id="qr" alt="裝置設定 QR code">
+  <p class="dim">用另一台裝置的 VPN App 掃描，或儲存設定檔再匯入。內容含私密金鑰，關閉後不會再顯示。</p>
+  <div class="btns"><button class="btn pri" id="c-save">儲存設定檔</button><button class="btn" id="c-close">關閉</button></div></dialog>
+<dialog id="d-dev"><h2 id="dv-title"></h2><p class="dim" id="dv-info"></p><p><input type="text" id="dv-name" maxlength="32" aria-label="裝置名稱"></p>
+  <div class="btns"><button class="btn" id="dv-rename">改名</button><button class="btn" id="dv-enable"></button><button class="btn" id="dv-admin"></button><button class="btn" id="dv-rekey">重新產生設定</button><button class="btn del" id="dv-del">刪除</button><button class="btn" id="dv-close">關閉</button></div></dialog>
+<dialog id="d-apps"><h2>不走 VPN 的 App</h2><p><input type="text" id="app-q" placeholder="搜尋" aria-label="搜尋 App"></p><div id="app-list" style="max-height:50vh;overflow:auto"></div>
+  <p></p><div class="btns"><button class="btn pri" id="app-save">儲存</button><button class="btn" id="app-close">取消</button></div></dialog>
+<dialog id="d-ask"><p id="ask-text"></p><div class="btns"><button class="btn pri" id="ask-yes">確定</button><button class="btn" id="ask-no">取消</button></div></dialog>
+<div id="toast" role="alert"></div>
+
+<script id="routes">
+// 分流：算出要走 VPN 的網段（= 全部 − 不走 VPN 的）。PC 和 Android 都用這份結果。
+const LAN = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16', '224.0.0.0/4', '255.255.255.255/32', 'fc00::/7', 'fe80::/10', 'ff00::/8'];
+function parseIP(s) {
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(s)) {
+    const p = s.split('.').map(Number);
+    if (p.some((x, i) => x > 255 || String(x) !== s.split('.')[i])) return null;
+    return {bits: 32, v: p.reduce((a, x) => a * 256n + BigInt(x), 0n)};
+  }
+  if (!/^[0-9a-f:]+$/i.test(s) || !s.includes(':')) return null;
+  const h = s.split('::');
+  if (h.length > 2) return null;
+  const a = h[0] ? h[0].split(':') : [], b = h.length > 1 && h[1] ? h[1].split(':') : [];
+  const gap = 8 - a.length - b.length;
+  if (h.length === 2 ? gap < 1 : gap !== 0) return null;
+  const all = [...a, ...Array(h.length === 2 ? gap : 0).fill('0'), ...b];
+  if (all.some(x => !/^[0-9a-f]{1,4}$/i.test(x))) return null;
+  return {bits: 128, v: all.reduce((r, x) => r * 65536n + BigInt('0x' + x), 0n)};
+}
+function parseNet(s) {
+  const [ip, len, more] = s.trim().split('/');
+  const a = parseIP(ip);
+  if (!a || more !== undefined || (len !== undefined && !/^\d{1,3}$/.test(len))) return null;
+  const n = len === undefined ? a.bits : Number(len);
+  if (n > a.bits) return null;
+  const host = BigInt(a.bits - n);
+  return {bits: a.bits, len: n, v: (a.v >> host) << host};
+}
+function fmtNet(n) {
+  if (n.bits === 32) return [24n, 16n, 8n, 0n].map(s => (n.v >> s) & 255n).join('.') + '/' + n.len;
+  return Array.from({length: 8}, (_, i) => ((n.v >> BigInt(112 - 16 * i)) & 65535n).toString(16)).join(':') + '/' + n.len;
+}
+const covers = (a, b) => a.bits === b.bits && a.len <= b.len && (b.v >> BigInt(a.bits - a.len)) === (a.v >> BigInt(a.bits - a.len));
+function subtract(net, outs) {
+  if (outs.some(o => covers(o, net))) return [];
+  if (!outs.some(o => covers(net, o))) return [net];
+  const len = net.len + 1, half = 1n << BigInt(net.bits - len);
+  return [{bits: net.bits, len, v: net.v}, {bits: net.bits, len, v: net.v + half}].flatMap(n => subtract(n, outs));
+}
+// profile：address4、address6、dns。VPN 內部網段和 DNS 一定走 VPN。
+function buildRoutes(profile, lan, bypass) {
+  const excluded = [...(lan ? LAN : []), ...bypass];
+  const outs = excluded.map(parseNet);
+  const routes = [parseNet('0.0.0.0/0'), parseNet('::/0')].flatMap(n => subtract(n, outs));
+  const must = [profile.address4 && profile.address4 + '/24', profile.address6 && profile.address6 + '/64', ...(profile.dns || [])]
+    .filter(Boolean).map(parseNet).filter(m => m && !routes.some(r => covers(r, m)));
+  return {routes: [...routes, ...must].map(fmtNet), excluded: outs.map(fmtNet)};
+}
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const pending = {}; let seq = 0;
+window.__reply = (id, ok, v) => { const p = pending[id]; delete pending[id]; if (p) ok ? p[0](v) : p[1](new Error(v)); };
+function native(method, args) {
+  return new Promise((res, rej) => {
+    const id = ++seq; pending[id] = [res, rej];
+    const a = JSON.stringify(args === undefined ? null : args);
+    if (window.AndroidBridge) AndroidBridge.call(id, method, a); else window.nativeCall(id, method, a);
+  });
+}
+async function api(method, path, body) {
+  const r = await native('api', {method, path, body: body === undefined ? '' : JSON.stringify(body)});
+  let v = null; try { v = JSON.parse(r.body); } catch {}
+  if (r.status !== 200) { const e = new Error((v && v.error) || '伺服器回應 ' + r.status); e.status = r.status; throw e; }
+  return {v, ms: r.ms};
+}
+let toastT; function toast(t) { $('toast').textContent = t; $('toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('show'), 3500); }
+const run = fn => async e => { const b = e && e.currentTarget; if (b) b.disabled = true; try { await fn(e); } catch (x) { toast(x.message); } finally { if (b) b.disabled = false; } };
+const click = (id, fn) => $(id).addEventListener('click', run(fn));
+function ask(text) {
+  $('ask-text').textContent = text; const d = $('d-ask'); d.returnValue = ''; d.showModal();
+  return new Promise(res => { $('ask-yes').onclick = () => d.close('y'); $('ask-no').onclick = () => d.close(''); d.onclose = () => res(d.returnValue === 'y'); });
+}
+function size(n) { const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; while (n >= 1024 && i < 4) { n /= 1024; i++; } return (i ? n.toFixed(1) : n) + ' ' + u[i]; }
+function ago(t) { if (!t) return '還沒連線過'; const m = Math.floor((Date.now() / 1000 - t) / 60); return m < 60 ? m + ' 分鐘前' : m < 2880 ? Math.floor(m / 60) + ' 小時前' : Math.floor(m / 1440) + ' 天前'; }
+
+let S = null, page = 'home', me = null, importing = false, last = null, ipFor = '', busy = false;
+const isPC = () => S.platform === 'windows';
+
+function show() {
+  const need = S.service !== 'ok' ? 'setup' : !S.profile || importing ? 'import' : '';
+  const p = need || page;
+  for (const x of ['setup', 'import', 'home', 'devices', 'settings']) $('p-' + x).hidden = x !== p;
+  $('nav').hidden = !!need && !importing;
+  $('nav-dev').hidden = !(me && me.admin && S.status === 'on');
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('sel', !need && b.dataset.p === p));
+  $('imp-scan').hidden = isPC();
+}
+const LABEL = {off: '未連線', connecting: '連線中…', on: '已連線', retrying: '重新連線中…', error: '無法連線'};
+function render() {
+  $('setup-title').textContent = S.service === 'outdated' ? '更新背景服務' : '安裝背景服務';
+  $('setup-go').textContent = S.service === 'outdated' ? '更新' : '安裝';
+  if (S.service === 'outdated') $('setup-text').textContent = '背景服務和這個程式的版本不同，更新後設定會保留。';
+  const on = S.status === 'on', wait = S.status === 'connecting' || S.status === 'retrying';
+  $('power').className = on ? 'on' : wait ? 'wait' : '';
+  $('power').setAttribute('aria-pressed', S.status !== 'off');
+  $('label').textContent = LABEL[S.status] || S.status;
+  $('label').className = S.status === 'error' ? 'err' : '';
+  const nm = S.profile ? S.profile.name : '';
+  $('sub').textContent = S.error || (on ? nm + ' · ' + dur(Date.now() - S.since) : S.status === 'retrying' && S.settings.killSwitch ? '斷線保護：暫時阻擋上網' : nm);
+  $('s-rx').textContent = S.status === 'off' ? '—' : size(S.rx) + speed('rx');
+  $('s-tx').textContent = S.status === 'off' ? '—' : size(S.tx) + speed('tx');
+  if (!on) { $('s-ms').textContent = '—'; me = null; if (page === 'devices') page = 'home'; }
+  $('set-auto').checked = S.settings.autoConnect; $('set-kill').checked = S.settings.killSwitch; $('set-lan').checked = S.settings.lan;
+  $('auto-note').textContent = isPC() ? '不用登入 Windows 就會連線' : '手機重新開機後自動連線';
+  $('kill-row').hidden = !isPC(); $('lock-row').hidden = isPC(); $('apps-go').hidden = isPC(); $('uninstall').hidden = !isPC();
+  if (document.activeElement !== $('set-bypass') && !$('set-bypass').dataset.dirty) $('set-bypass').value = S.settings.bypass.join('\n');
+  if (S.profile) $('about').textContent = `${S.profile.name} · ${S.profile.endpoint} · VPN IP ${S.profile.address4} · 版本 ${S.version}`;
+  show();
+}
+function dur(ms) { const s = Math.max(0, Math.floor(ms / 1000)), p = n => String(n).padStart(2, '0'); return Math.floor(s / 3600) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60); }
+function speed(k) { if (!last || !last.prev || last.cur.t <= last.prev.t) return ''; const d = (last.cur[k] - last.prev[k]) / ((last.cur.t - last.prev.t) / 1000); return d >= 0 ? `（${size(Math.round(d))}/s）` : ''; }
+
+async function refresh() {
+  if (busy) return; busy = true;
+  try {
+    S = await native('state');
+    last = {prev: last && last.cur, cur: {t: Date.now(), rx: S.rx, tx: S.tx}};
+    render();
+  } catch (e) { toast(e.message); } finally { busy = false; }
+  const key = S && S.status + S.since;
+  if (S && S.profile && (S.status === 'on' || S.status === 'off') && ipFor !== key) {
+    ipFor = key; $('s-ip').textContent = '…';
+    native('publicIp').then(ip => { if (ipFor === key) $('s-ip').textContent = ip; }, () => { if (ipFor === key) $('s-ip').textContent = '查不到'; });
+  } else if (S && S.status !== 'on' && S.status !== 'off') { $('s-ip').textContent = '—'; ipFor = ''; }
+}
+async function poll() {   // 延遲、管理員身分；連的不是這個專案的伺服器時就沒有
+  if (!S || S.status !== 'on' || document.hidden) return;
+  try { const r = await api('GET', '/api/me'); me = r.v; $('s-ms').textContent = r.ms + ' ms'; show(); if (page === 'devices' && !document.querySelector('dialog[open]')) await devices(); }
+  catch { $('s-ms').textContent = '—'; }
+}
+
+async function doImport(text) {
+  if (!text || !text.trim()) return;
+  const p = await native('import', {text});
+  importing = false; $('imp-text').value = ''; page = 'home';
+  await saveSettings({}, p);
+  toast('已匯入。設定檔含私密金鑰，請刪除下載的檔案');
+}
+async function saveSettings(change, profile) {
+  const s = {...S.settings, ...change}, p = profile || S.profile;
+  try { await native('saveSettings', {...s, ...(p ? buildRoutes(p, s.lan, s.bypass) : {routes: [], excluded: []})}); }
+  finally { await refresh(); }
+}
+
+click('setup-go', async () => { await native('setup'); await refresh(); });
+click('imp-scan', async () => doImport(await native('scan')));
+click('imp-file', async () => doImport(await native('pickFile')));
+click('imp-paste', async () => doImport($('imp-text').value));
+click('power', async () => { await native(S.status === 'off' || S.status === 'error' ? 'connect' : 'disconnect'); await refresh(); });
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', run(async () => { importing = false; page = b.dataset.p; show(); if (page === 'devices') await devices(); })));
+for (const [id, k] of [['set-auto', 'autoConnect'], ['set-kill', 'killSwitch'], ['set-lan', 'lan']])
+  $(id).addEventListener('change', run(async e => saveSettings({[k]: e.target.checked})));
+$('set-bypass').addEventListener('input', () => { $('set-bypass').dataset.dirty = '1'; });
+click('bypass-save', async () => {
+  const l = $('set-bypass').value.split(/[\s,]+/).filter(Boolean), bad = l.filter(x => { const n = parseNet(x); return !n || n.len === 0; });
+  if (bad.length) throw new Error('不是 IP 或網段：' + bad.join('、') + '（不能用網域）');
+  delete $('set-bypass').dataset.dirty; await saveSettings({bypass: l}); toast('已儲存');
+});
+click('lock-go', () => native('openVpnSettings'));
+click('re-import', async () => { importing = true; show(); });
+click('rm-profile', async () => { if (await ask('刪除這台裝置的 VPN 設定？之後要重新匯入才能連線。')) { await native('remove'); page = 'home'; await refresh(); } });
+click('uninstall', async () => { if (await ask('解除安裝背景服務？會中斷 VPN，並刪除這台電腦上的 VPN 設定。')) { await native('uninstall'); await refresh(); } });
+
+// 裝置管理
+let cur = null, conf = null;
+async function devices() {
+  const {v} = await api('GET', '/api/devices'); const box = $('devs'); box.textContent = '';
+  for (const d of v) {
+    const r = document.createElement('div'); r.className = 'row';
+    const t = document.createElement('div'), n = document.createElement('div'), i = document.createElement('div'), dot = document.createElement('span');
+    dot.className = 'dot' + (d.online && d.enabled ? ' on' : ''); n.append(dot, d.name);
+    for (const x of [d.admin && '管理員', d.self && '這台']) if (x) { const s = document.createElement('span'); s.className = 'tag'; s.textContent = x; n.append(s); }
+    i.className = 'dim'; i.textContent = `${d.ip} · ${!d.enabled ? '已停用' : d.online ? '連線中' : ago(d.handshake)} · 下載 ${size(d.download)} · 上傳 ${size(d.upload)}`;
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = '管理'; b.addEventListener('click', () => openDev(d));
+    t.append(n, i); r.append(t, b); box.append(r);
+  }
+}
+function openDev(d) {
+  cur = d; $('dv-title').textContent = d.name; $('dv-name').value = d.name;
+  $('dv-info').textContent = `${d.ip} · 建立於 ${new Date(d.created).toLocaleDateString()}` + (d.self ? ' · 正在使用的這台只能改名' : '');
+  $('dv-enable').textContent = d.enabled ? '停用' : '啟用'; $('dv-admin').textContent = d.admin ? '取消管理員' : '設為管理員';
+  for (const x of ['dv-enable', 'dv-admin', 'dv-rekey', 'dv-del']) $(x).hidden = d.self;
+  $('d-dev').showModal();
+}
+const change = async (method, path, body) => { const r = await api(method, '/api/devices/' + cur.id + path, body); $('d-dev').close(); await devices(); return r.v; };
+function showConf(v) { conf = v; $('c-title').textContent = v.device.name + ' 的設定'; $('qr').src = 'data:image/png;base64,' + v.qr; $('d-conf').showModal(); }
+click('new-go', async () => {
+  const name = $('new-name').value.trim(); if (!name) throw new Error('請輸入裝置名稱');
+  const {v} = await api('POST', '/api/devices', {name, admin: $('new-admin').checked});
+  $('new-name').value = ''; $('new-admin').checked = false; showConf(v); await devices();
+});
+click('dv-rename', () => change('POST', '/name', $('dv-name').value.trim()));
+click('dv-enable', () => change('POST', '/enabled', !cur.enabled));
+click('dv-admin', () => change('POST', '/admin', !cur.admin));
+click('dv-rekey', async () => { if (await ask(`重新產生 ${cur.name} 的設定？舊的設定會立刻失效。`)) showConf(await change('POST', '/rekey')); });
+click('dv-del', async () => { if (await ask(`刪除 ${cur.name}？它的設定會立刻失效。`)) await change('DELETE', ''); });
+click('dv-close', async () => $('d-dev').close());
+click('c-save', async () => { if (await native('saveFile', {name: conf.file, text: conf.conf})) toast('已儲存'); });
+click('c-close', async () => $('d-conf').close());
+$('d-conf').addEventListener('close', () => { conf = null; $('qr').removeAttribute('src'); });
+
+// 不走 VPN 的 App（Android）
+let apps = [], picked = new Set();
+function appList() {
+  const q = $('app-q').value.toLowerCase(), box = $('app-list'); box.textContent = '';
+  for (const a of apps.filter(a => (a.name + a.id).toLowerCase().includes(q))) {
+    const r = document.createElement('label'); r.className = 'row';
+    const t = document.createElement('div'), s = document.createElement('div'), c = document.createElement('input');
+    s.className = 'dim'; s.textContent = a.id; t.append(a.name, s); c.type = 'checkbox'; c.className = 'sw'; c.checked = picked.has(a.id);
+    c.addEventListener('change', () => c.checked ? picked.add(a.id) : picked.delete(a.id)); r.append(t, c); box.append(r);
+  }
+}
+click('apps-go', async () => { apps = await native('apps'); picked = new Set(S.settings.apps); apps.sort((a, b) => picked.has(b.id) - picked.has(a.id) || a.name.localeCompare(b.name)); $('app-q').value = ''; appList(); $('d-apps').showModal(); });
+$('app-q').addEventListener('input', appList);
+click('app-save', async () => { $('d-apps').close(); await saveSettings({apps: [...picked]}); });
+click('app-close', async () => $('d-apps').close());
+
+async function loop() { if (!document.hidden) await refresh(); setTimeout(loop, 1000); }
+window.addEventListener('load', () => { loop(); setInterval(poll, 4000); });
+</script>
+</body>
+</html>
