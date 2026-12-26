@@ -49,7 +49,7 @@ VM 內的防火牆由安裝程式設定。不需要網域。
 
 1. 把 `web/vpn` 資料夾放到 `vm.bat` 旁邊的 `web/vpn`。
 2. 執行 `vm.bat` 選 `4` 上傳。
-3. 再選 `1` 開啟 `vm`，按 `V`（Shift+V），照畫面設定。大部分直接按 Enter 就好。
+3. 再選 `1` 開啟 `vm`，按 `v`，照畫面設定。大部分直接按 Enter 就好。
 4. 最後會建立第一台裝置（管理員），顯示 QR code，並可以把設定檔下載到電腦。
 
 不使用 oracle-vm 時，把 `web/vpn` 整個資料夾上傳到 VM，在資料夾裡執行：
@@ -86,7 +86,7 @@ sudo bash install.sh
 
 ## 管理裝置
 
-| 動作 | App（管理員裝置） | `vm` 按 `V` | 指令 |
+| 動作 | App（管理員裝置） | `vm` 按 `v` | 指令 |
 |---|---|---|---|
 | 新增 | 有 | 有 | `sudo vpnctl add 名稱` |
 | 停用、啟用 | 有 | 有 | `sudo vpnctl disable 名稱` |
@@ -100,7 +100,7 @@ sudo bash install.sh
 
 | 項目 | 說明 |
 |---|---|
-| 狀態、記錄 | `vm` 按 `V`，或 `sudo vpnctl status`、`sudo vpnctl log` |
+| 狀態、記錄 | `vm` 按 `v`，或 `sudo vpnctl status`、`sudo vpnctl log` |
 | 更新 | 上傳新版資料夾後執行 `sudo bash install.sh --update`（oracle-vm 使用者用 `vm.bat` 選 `4` 即可） |
 | 改位址、連接埠、DNS | `sudo bash install.sh --reconfigure`；改位址或連接埠後，每台裝置都要重新產生設定 |
 | 移除 | `sudo bash install.sh --uninstall` |
@@ -119,7 +119,7 @@ VM 的公用 IP 如果會變，請在 Oracle 設定保留的公用 IP，或安�
 | 一直「連線中」，伺服器沒有回應 | 安全清單要開 **UDP** 51820；確認 VM 已開機、裝置沒有被停用、設定不是舊的 |
 | 在某些 Wi-Fi 連不上 | 該網路可能擋 UDP。用 `--reconfigure` 換成其他連接埠試試，安全清單也要跟著改 |
 | 兩台裝置輪流斷線 | 它們用了同一份設定，請各自新增 |
-| 已連線但沒有「裝置」頁 | 這台不是管理員：在 `vm` 按 `V` → 設為管理員 |
+| 已連線但沒有「裝置」頁 | 這台不是管理員：在 `vm` 按 `v` → 設為管理員 |
 | 連上後打不開網頁 | `sudo vpnctl status` 確認服務；換一個 DNS（`--reconfigure`） |
 | 開 VPN 後不能用印表機、NAS | 設定 → 開啟「區域網路不走 VPN」 |
 | VPN 斷線後完全不能上網 | 這是斷線保護：按一下關閉 VPN 就會恢復 |

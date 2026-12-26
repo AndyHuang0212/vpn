@@ -7,7 +7,7 @@
 #   sudo bash install.sh --reconfigure   重新輸入連線位址、連接埠、DNS
 #   sudo bash install.sh --uninstall     移除 VPN 與所有裝置的設定
 #
-# 符合 oracle-vm 的安裝檔規格；上面的 vm-kind 讓 vm 把它放在「VPN」（按 V），不當成網站。
+# 符合 oracle-vm 的安裝檔規格；上面的 vm-kind 讓 vm 把它放在「VPN」（按 v），不當成網站。
 
 set -euo pipefail
 
@@ -189,7 +189,7 @@ else c_err "服務沒有啟動成功，最後幾行紀錄："; journalctl -u vpn
 
 install -d -m 755 "$APPS_DIR"
 cat > "$APPS_DIR/vpn.conf" <<EOF
-# vm 管理的程式：vpn（由 install.sh 產生；vm 按 V 管理）
+# vm 管理的程式：vpn（由 install.sh 產生；vm 按 v 管理）
 # service: vpn
 # manage: $BIN
 EOF
@@ -227,4 +227,4 @@ else
   fi
 fi
 echo
-c_ok "完成！管理：在 vm 按 V（或 sudo vpnctl help）"
+c_ok "完成！管理：在 vm 按 v（或 sudo vpnctl help）"

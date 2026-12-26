@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	version = "1.0.1"
+	version = "1.0.2"
 	dataDir = "/var/lib/vpn"
 )
 
@@ -38,7 +38,7 @@ const usage = `VPN 管理（WireGuard）
                                     修改連線設定（位址或埠改變後，裝置要重新匯入設定）
   vpnctl log [-f]                   最近的紀錄
   vpnctl restart                    重新啟動
-  vpnctl vm-menu                    給 vm 的管理選單（vm 按 V）
+  vpnctl vm-menu                    給 vm 的管理選單（vm 按 v）
 `
 
 func main() {

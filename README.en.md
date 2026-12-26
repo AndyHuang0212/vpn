@@ -51,7 +51,7 @@ With the [oracle-vm](https://github.com/AndyHuang0212/oracle-vm) tools:
 
 1. Put the `web/vpn` folder in `web/vpn` next to `vm.bat`.
 2. Run `vm.bat` and choose `4` to upload it.
-3. Choose `1` to open `vm`, press `V` (Shift+V) and follow the prompts. The defaults suit most setups.
+3. Choose `1` to open `vm`, press `v` and follow the prompts. The defaults suit most setups.
 4. The last step creates your first device (an administrator), shows its QR code and offers to download its configuration file to your PC.
 
 Without oracle-vm, upload the whole `web/vpn` folder to the VM and run this inside it:
@@ -88,7 +88,7 @@ With the kill switch on, all internet access is blocked if the VPN drops. Turnin
 
 ## Managing devices
 
-| Action | App (administrator device) | `vm`, press `V` | Command |
+| Action | App (administrator device) | `vm`, press `v` | Command |
 |---|---|---|---|
 | Add | Yes | Yes | `sudo vpnctl add NAME` |
 | Disable, enable | Yes | Yes | `sudo vpnctl disable NAME` |
@@ -102,7 +102,7 @@ The limit is 253 devices. The server doesn't keep device private keys, so each c
 
 | Item | Details |
 |---|---|
-| Status and logs | Press `V` in `vm`, or run `sudo vpnctl status` and `sudo vpnctl log` |
+| Status and logs | Press `v` in `vm`, or run `sudo vpnctl status` and `sudo vpnctl log` |
 | Update | Upload the new folder, then run `sudo bash install.sh --update` (with oracle-vm, just choose `4` in `vm.bat`) |
 | Change address, port or DNS | `sudo bash install.sh --reconfigure`; after changing the address or port, every device needs a new configuration |
 | Uninstall | `sudo bash install.sh --uninstall` |
@@ -121,7 +121,7 @@ See [`VPN-source/README.md`](VPN-source/README.md) (Chinese).
 | Stuck on 連線中 (connecting), server not responding | Open **UDP** 51820 in the security list; check that the VM is running, the device is enabled and the configuration is current |
 | Can't connect on some Wi-Fi networks | The network may block UDP. Try another port with `--reconfigure` and update the security list |
 | Two devices keep disconnecting each other | They share one configuration. Add each device separately |
-| Connected, but no 裝置 (Devices) tab | The device isn't an administrator. In `vm`, press `V` and choose 設為管理員 |
+| Connected, but no 裝置 (Devices) tab | The device isn't an administrator. In `vm`, press `v` and choose 設為管理員 |
 | Connected, but web pages don't load | Check the service with `sudo vpnctl status`; try another DNS server with `--reconfigure` |
 | Printer or NAS unreachable with the VPN on | In 設定 (Settings), turn on 區域網路不走 VPN |
 | No internet at all after the VPN drops | That's the kill switch. Turn the VPN off to restore access |
