@@ -1,7 +1,7 @@
 VPN — VM 安裝檔
 
 完整步驟請看 https://github.com/AndyHuang0212/vpn 的 README.md。
-搭配 Oracle VM 管理工具（oracle-vm）時，vm 按 v安裝和管理。簡要：
+搭配 Oracle VM 管理工具（oracle-vm）時，vm 按 v 安裝和管理。簡要：
 
 1. Oracle 安全清單新增一條輸入規則：來源 0.0.0.0/0 · UDP（不是 TCP）· 目的地連接埠 51820
 2. 把這個 vpn 資料夾放進 vm.bat 旁邊的 web 資料夾（web\vpn），點兩下 vm.bat 選 4 上傳

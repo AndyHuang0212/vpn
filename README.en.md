@@ -78,13 +78,26 @@ Add other devices from an administrator device: open 裝置 (Devices), enter a n
 | Bypass for the local network or chosen IPs | Yes | Yes |
 | Bypass for chosen apps | No | Yes |
 
-**Windows**: run `VPN-PC/VPN.exe`. The first run installs a background service and asks for administrator approval once. After that you can open it from the Start menu and delete the original file. `VPN.exe toggle`, `up` and `down` work well as shortcuts or hotkeys. See [`VPN-PC/README.txt`](VPN-PC/README.txt) (Chinese).
+> With the kill switch on, all internet access is blocked if the VPN drops. Turning the VPN off yourself restores normal access.
 
-**Android**: install `VPN-Android/VPN.apk` and allow the VPN connection the first time you connect. To add the Quick Settings tile, swipe down twice, tap edit and drag VPN into the panel. See [`VPN-Android/README.txt`](VPN-Android/README.txt) (Chinese).
+### Windows
 
-**iPhone, Mac, Linux**: install the official [WireGuard](https://www.wireguard.com/install/) app and scan the QR code or import the file. The connection works, but you can't manage devices from there.
+1. Run `VPN-PC/VPN.exe`. The first run installs a background service and asks for administrator approval once.
+2. After that, open it from the Start menu. You can delete the original file.
 
-With the kill switch on, all internet access is blocked if the VPN drops. Turning the VPN off yourself restores normal access.
+`VPN.exe toggle`, `up` and `down` work well as shortcuts or hotkeys. See [`VPN-PC/README.txt`](VPN-PC/README.txt) (Chinese).
+
+### Android
+
+1. Install `VPN-Android/VPN.apk`.
+2. Allow the VPN connection the first time you connect.
+3. (Optional) Add the Quick Settings tile: swipe down twice, tap edit and drag VPN into the panel.
+
+See [`VPN-Android/README.txt`](VPN-Android/README.txt) (Chinese).
+
+### iPhone, Mac, Linux
+
+Install the official [WireGuard](https://www.wireguard.com/install/) app and scan the QR code or import the file. The connection works, but you can't manage devices from there.
 
 ## Managing devices
 
@@ -96,7 +109,10 @@ With the kill switch on, all internet access is blocked if the VPN drops. Turnin
 | Make administrator | Yes | Yes | `sudo vpnctl admin NAME` |
 | Delete | Yes | Yes | `sudo vpnctl remove NAME` |
 
-The limit is 253 devices. The server doesn't keep device private keys, so each configuration is shown only once. If you lose one, issue a new one; the old one stops working immediately. If you lose a phone, delete its device.
+- The limit is 253 devices.
+- The server doesn't keep device private keys, so each configuration is shown only once.
+- If you lose a configuration, issue a new one; the old one stops working immediately.
+- If you lose a phone, delete its device.
 
 ## Managing the server
 
@@ -130,14 +146,19 @@ See [`VPN-source/README.md`](VPN-source/README.md) (Chinese).
 
 ## Security notes
 
+**What you should do**
+
 - Configuration files and QR codes contain private keys and act as the device's pass. Delete the file after importing it, and don't screenshot or share it.
 - Administrator devices can add and delete other devices. Only give this to devices you trust.
+- Traffic counts towards Oracle's monthly transfer allowance. Check Oracle's site for the current limit.
+- Never commit `*.conf` files, signing keys or IP addresses. `.gitignore` covers common file names, but check `git status` before committing.
+
+**What is protected**
+
 - Management is reachable only from inside the VPN. No web page is exposed to the internet.
 - VPN devices can't reach other services on the VM (such as RCON), the Oracle private network or each other.
 - The VPN hides your IP address and encrypts traffic as far as the VM. Beyond the VM it is ordinary internet traffic. Sites see the VM's address, and you remain responsible for what you do.
 - The apps connect only to your VM, plus `api.ipify.org` to look up the current IP address.
-- Traffic counts towards Oracle's monthly transfer allowance. Check Oracle's site for the current limit.
-- Never commit `*.conf` files, signing keys or IP addresses. `.gitignore` covers common file names, but check `git status` before committing.
 
 ## License
 

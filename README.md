@@ -76,13 +76,26 @@ sudo bash install.sh
 | 區域網路、指定 IP 不走 VPN | 有 | 有 |
 | 指定 App 不走 VPN | 沒有 | 有 |
 
-**Windows**：執行 `VPN-PC/VPN.exe`，第一次會安裝背景服務，需要系統管理員確認一次。安裝後可以從開始功能表開啟，原本的檔案可以刪除。`VPN.exe toggle`、`up`、`down` 可以做成捷徑或快速鍵。詳細說明看 [`VPN-PC/README.txt`](VPN-PC/README.txt)。
+> 斷線保護開著時，VPN 中斷會擋住所有上網；自己按關閉則恢復一般上網。
 
-**Android**：安裝 `VPN-Android/VPN.apk`，第一次連線時允許建立 VPN。快速設定磁磚要自己加入：下拉兩次 → 編輯 → 把「VPN」拖上去。詳細說明看 [`VPN-Android/README.txt`](VPN-Android/README.txt)。
+### Windows
 
-**iPhone、Mac、Linux**：安裝官方 [WireGuard](https://www.wireguard.com/install/)，掃描 QR code 或匯入設定檔。可以正常連線，但不能管理裝置。
+1. 執行 `VPN-PC/VPN.exe`。第一次會安裝背景服務，需要系統管理員確認一次。
+2. 安裝後從開始功能表開啟，原本的檔案可以刪除。
 
-斷線保護開著時，VPN 中斷會擋住所有上網；自己按關閉則恢復一般上網。
+`VPN.exe toggle`、`up`、`down` 可以做成捷徑或快速鍵。詳細說明看 [`VPN-PC/README.txt`](VPN-PC/README.txt)。
+
+### Android
+
+1. 安裝 `VPN-Android/VPN.apk`。
+2. 第一次連線時允許建立 VPN。
+3. （選用）加入快速設定磁磚：下拉兩次 → 編輯 → 把「VPN」拖上去。
+
+詳細說明看 [`VPN-Android/README.txt`](VPN-Android/README.txt)。
+
+### iPhone、Mac、Linux
+
+安裝官方 [WireGuard](https://www.wireguard.com/install/)，掃描 QR code 或匯入設定檔。可以正常連線，但不能管理裝置。
 
 ## 管理裝置
 
@@ -94,7 +107,10 @@ sudo bash install.sh
 | 設為管理員 | 有 | 有 | `sudo vpnctl admin 名稱` |
 | 刪除 | 有 | 有 | `sudo vpnctl remove 名稱` |
 
-最多 253 台。伺服器不保存裝置的私密金鑰，所以設定只會顯示一次；弄丟了就重新產生，舊的會立刻失效。手機遺失時，刪除那台裝置即可。
+- 最多 253 台。
+- 伺服器不保存裝置的私密金鑰，所以設定只會顯示一次。
+- 設定弄丟了就重新產生，舊的會立刻失效。
+- 手機遺失時，刪除那台裝置即可。
 
 ## 管理伺服器
 
@@ -128,14 +144,19 @@ VM 的公用 IP 如果會變，請在 Oracle 設定保留的公用 IP，或安�
 
 ## 安全注意事項
 
+**使用時注意**
+
 - 設定檔和 QR code 含私密金鑰，等於這台裝置的通行證。匯入後刪除檔案，不要截圖或傳給別人。
 - 管理員裝置可以新增和刪除其他裝置，只給自己信任的裝置。
+- 流量會算進 Oracle 的每月傳輸額度，額度以官網為準。
+- 不要提交 `*.conf`、簽章金鑰或 IP。`.gitignore` 已排除常見檔名，提交前仍請檢查 `git status`。
+
+**保護範圍**
+
 - 管理功能只在 VPN 裡面連得到，沒有對外開放任何網頁。
 - 連上 VPN 的裝置連不到 VM 的其他服務（例如 RCON）、Oracle 內網和其他 VPN 裝置。
 - VPN 會隱藏你的 IP，並加密到 VM 這一段；VM 之後和一般上網相同。網站看到的是 VM 的 IP，責任仍在你身上。
 - App 只會連到你的 VM，另外用 `api.ipify.org` 查詢目前 IP。
-- 流量會算進 Oracle 的每月傳輸額度，額度以官網為準。
-- 不要提交 `*.conf`、簽章金鑰或 IP。`.gitignore` 已排除常見檔名，提交前仍請檢查 `git status`。
 
 ## 授權
 
