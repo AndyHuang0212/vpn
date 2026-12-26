@@ -2,8 +2,8 @@ plugins {
     id 'com.android.application' version '8.13.2'
 }
 
-// 簽章金鑰不放在這個專案。signing.properties 的位置：環境變數 VPN_SIGNING，或旁邊 oracle-vm-private 專案裡的 vpn-signing
-def signingFile = file(System.getenv('VPN_SIGNING') ?: "$rootDir/../../../oracle-vm-private/vpn-signing/signing.properties")
+// 簽章金鑰不放在這個專案。signing.properties 的位置：環境變數 VPN_SIGNING，或旁邊 private 資料夾裡的 vpn-signing
+def signingFile = file(System.getenv('VPN_SIGNING') ?: "$rootDir/../../../private/vpn-signing/signing.properties")
 def signingProps = new Properties()
 if (signingFile.exists()) signingFile.withInputStream { signingProps.load(it) }
 
@@ -15,8 +15,8 @@ android {
         applicationId = 'io.github.andyhuang0212.vpn'
         minSdk = 26
         targetSdk = 36
-        versionCode = 10002
-        versionName = '1.0.2'
+        versionCode = 10003
+        versionName = '1.0.3'
     }
     buildFeatures {
         buildConfig = true
