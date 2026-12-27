@@ -119,12 +119,28 @@ Install the official [WireGuard](https://www.wireguard.com/install/) app and sca
 | Item | Details |
 |---|---|
 | Status and logs | Press `v` in `vm`, or run `sudo vpnctl status` and `sudo vpnctl log` |
+| Monthly usage and limit | Press `v` in `vm`, or run `sudo vpnctl quota`; see below |
 | Update | Upload the new folder, then run `sudo bash install.sh --update` (with oracle-vm, just choose `4` in `vm.bat`) |
 | Change address, port or DNS | `sudo bash install.sh --reconfigure`; after changing the address or port, every device needs a new configuration |
 | Uninstall | `sudo bash install.sh --uninstall` |
-| Data and settings | `/var/lib/vpn` (contains keys) |
+| Data and settings | `/var/lib/vpn` (contains keys), `/var/lib/vpn-quota` (usage) |
 
 If the VM's public IP may change, reserve a public IP in Oracle Cloud or enter a DuckDNS domain during installation.
+
+### Monthly usage limit
+
+This helps you stay within the cloud provider's free transfer allowance. By default you are notified at 5000 GB and the VPN is turned off at 8000 GB. It comes back automatically the next month.
+
+| Action | Command (also in `vm`, press `v`) |
+|---|---|
+| Show usage | `sudo vpnctl quota` |
+| Change the limit | `sudo vpnctl quota set 5000 8000` (GB for the notice and for turning off) |
+| No limit | `sudo vpnctl quota set 0` |
+| Discord notifications | `sudo vpnctl quota webhook`, then paste the channel's webhook URL |
+
+- Usage is checked every 5 minutes. Uploads and downloads both count, and months follow UTC.
+- After the limit is reached, raising it restores the VPN immediately.
+- Only VPN traffic is counted, not other services on the VM, so leave some room. It doesn't replace an Oracle budget alert.
 
 ## Building from source
 
@@ -141,6 +157,7 @@ See [`VPN-source/README.md`](VPN-source/README.md) (Chinese).
 | Connected, but web pages don't load | Check the service with `sudo vpnctl status`; try another DNS server with `--reconfigure` |
 | Printer or NAS unreachable with the VPN on | In 設定 (Settings), turn on 區域網路不走 VPN |
 | No internet at all after the VPN drops | That's the kill switch. Turn the VPN off to restore access |
+| No device can connect all of a sudden | The monthly limit may have been reached. Press `v` in `vm` to check, and raise the limit if needed |
 | Some sites block the VPN | Streaming and other sites often block cloud server addresses. This is expected |
 | Windows shows "Windows protected your PC" | Choose More info → Run anyway (the app has no paid signing certificate) |
 

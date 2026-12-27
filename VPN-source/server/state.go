@@ -244,12 +244,17 @@ func (st Store) save(s *State) error {
 	if err != nil {
 		return err
 	}
-	f, err := os.CreateTemp(st.dir, "state-*.tmp") // 權限 600
+	return writeFile(st.dir, "state.json", append(b, '\n'))
+}
+
+// writeFile 先寫暫存檔再換上去，中途斷電也不會留下寫一半的檔案
+func writeFile(dir, name string, b []byte) error {
+	f, err := os.CreateTemp(dir, name+"-*.tmp") // 權限 600
 	if err != nil {
 		return err
 	}
 	defer os.Remove(f.Name())
-	_, err = f.Write(append(b, '\n'))
+	_, err = f.Write(b)
 	if err == nil {
 		err = f.Sync()
 	}
@@ -257,12 +262,12 @@ func (st Store) save(s *State) error {
 		err = e
 	}
 	if err == nil {
-		err = matchOwner(st.dir, f.Name()) // root 執行指令時，檔案仍要讓服務帳號讀得到
+		err = matchOwner(dir, f.Name()) // root 執行指令時，檔案仍要讓服務帳號讀得到
 	}
 	if err != nil {
 		return err
 	}
-	return os.Rename(f.Name(), st.path())
+	return os.Rename(f.Name(), filepath.Join(dir, name))
 }
 
 // update 鎖住設定、修改、存檔再套用到 WireGuard；指令和管理 API 都走這裡，同時執行也不會互相蓋掉。

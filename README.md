@@ -117,12 +117,28 @@ sudo bash install.sh
 | 項目 | 說明 |
 |---|---|
 | 狀態、記錄 | `vm` 按 `v`，或 `sudo vpnctl status`、`sudo vpnctl log` |
+| 每月用量與上限 | `vm` 按 `v`，或 `sudo vpnctl quota`，說明見下方 |
 | 更新 | 上傳新版資料夾後執行 `sudo bash install.sh --update`（oracle-vm 使用者用 `vm.bat` 選 `4` 即可） |
 | 改位址、連接埠、DNS | `sudo bash install.sh --reconfigure`；改位址或連接埠後，每台裝置都要重新產生設定 |
 | 移除 | `sudo bash install.sh --uninstall` |
-| 資料與設定 | `/var/lib/vpn`（含金鑰） |
+| 資料與設定 | `/var/lib/vpn`（含金鑰）、`/var/lib/vpn-quota`（用量） |
 
 VM 的公用 IP 如果會變，請在 Oracle 設定保留的公用 IP，或安裝時填 DuckDNS 網域。
+
+### 每月用量上限
+
+避免超過雲端主機的免費傳輸額度。預設用到 5000 GB 時通知、8000 GB 時停用 VPN，下個月自動恢復。
+
+| 動作 | 指令（`vm` 按 `v` 也有） |
+|---|---|
+| 看用量 | `sudo vpnctl quota` |
+| 調整上限 | `sudo vpnctl quota set 5000 8000`（通知、停用的 GB 數） |
+| 不限制 | `sudo vpnctl quota set 0` |
+| Discord 通知 | `sudo vpnctl quota webhook`，再貼上頻道的 Webhook 網址 |
+
+- 每 5 分鐘檢查一次，上傳和下載都計入，月份以 UTC 計算。
+- 達到上限後，調高上限就會立刻恢復。
+- 只計算 VPN 的流量，VM 上的其他服務不算在內，所以上限要留空間。它也不能取代 Oracle 的預算警示。
 
 ## 自行編譯
 
@@ -139,6 +155,7 @@ VM 的公用 IP 如果會變，請在 Oracle 設定保留的公用 IP，或安�
 | 連上後打不開網頁 | `sudo vpnctl status` 確認服務；換一個 DNS（`--reconfigure`） |
 | 開 VPN 後不能用印表機、NAS | 設定 → 開啟「區域網路不走 VPN」 |
 | VPN 斷線後完全不能上網 | 這是斷線保護：按一下關閉 VPN 就會恢復 |
+| 所有裝置突然都連不上 | 可能達到每月用量上限：在 `vm` 按 `v` 查看，需要時調高上限 |
 | 某些網站擋 VPN | 雲端主機的 IP 常被影音平台等網站封鎖，屬於正常現象 |
 | Windows 出現「已保護您的電腦」 | 其他資訊 → 仍要執行（程式沒有購買簽章憑證） |
 

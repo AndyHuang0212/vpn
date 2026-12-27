@@ -10,6 +10,7 @@ VPN — VM 安裝檔
 
 管理：vm 按 v（新增、停用、刪除裝置，重新產生設定），或在管理員裝置的 App 裡管理
       指令版：sudo vpnctl help
+用量：預設每月 5000 GB 時通知、8000 GB 時停用，下個月自動恢復；vm 按 v 可以查看和調整
 位置：安裝檔 ~/web/vpn，程式 /usr/local/bin/vpnctl，設定 /var/lib/vpn（含金鑰，只有 root 和服務能讀）
 更新：新版 vpn 資料夾放回 web\vpn，vm.bat 選 4，會自動更新並沿用設定
 移除：vm 按 v → 移除 VPN，或 sudo bash install.sh --uninstall

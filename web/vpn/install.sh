@@ -17,6 +17,8 @@ DATA_DIR=/var/lib/vpn
 SVC_USER=vpn
 APPS_DIR=/etc/vm-apps
 UNIT=/etc/systemd/system/vpn.service
+QUOTA_DIR=/var/lib/vpn-quota
+QUOTA_UNIT=/etc/systemd/system/vpn-quota
 
 c_ok()   { printf '\033[32m✔ %s\033[0m\n' "$*"; }
 c_warn() { printf '\033[33m! %s\033[0m\n' "$*"; }
@@ -44,10 +46,12 @@ esac
 if [ $MODE = uninstall ]; then
   a=$(ask "會刪除所有裝置的設定，不能復原。確定移除 VPN？輸入 yes")
   [ "$a" = yes ] || { echo "已取消"; exit 1; }
+  systemctl disable --now vpn-quota.timer 2>/dev/null || true
   systemctl disable --now vpn 2>/dev/null || true
   if [ -x "$BIN" ] && [ -f "$DATA_DIR/state.json" ]; then "$BIN" down || true; fi
   rm -f "$UNIT" "$APPS_DIR/vpn.conf" "$BIN"
-  rm -rf "$DATA_DIR"
+  rm -f "$QUOTA_UNIT.service" "$QUOTA_UNIT.timer" /usr/local/sbin/vpn-quota /etc/vpn-quota.conf
+  rm -rf "$DATA_DIR" "$QUOTA_DIR"
   systemctl daemon-reload
   id "$SVC_USER" >/dev/null 2>&1 && userdel "$SVC_USER" || true
   # 其他程式存過防火牆規則時，VPN 的規則也可能一起被存進去
@@ -186,6 +190,41 @@ for i in $(seq 1 10); do
 done
 if [ $okapp -eq 1 ]; then c_ok "VPN 服務已啟動"
 else c_err "服務沒有啟動成功，最後幾行紀錄："; journalctl -u vpn -n 20 --no-pager; exit 1; fi
+
+# 每月用量上限；手動安裝過腳本版的，沿用它的用量和設定後移除
+systemctl stop vpn-quota.timer vpn-quota.service 2>/dev/null || true
+install -d -m 700 "$QUOTA_DIR"
+"$BIN" quota init
+rm -f /usr/local/sbin/vpn-quota /etc/vpn-quota.conf "$QUOTA_DIR/state"
+cat > "$QUOTA_UNIT.service" <<EOF
+[Unit]
+Description=VPN monthly quota check
+
+[Service]
+Type=oneshot
+ExecStart=$BIN quota check
+TimeoutStartSec=2min
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=$QUOTA_DIR
+EOF
+cat > "$QUOTA_UNIT.timer" <<EOF
+[Unit]
+Description=VPN monthly quota check
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target
+EOF
+systemctl daemon-reload
+systemctl enable vpn-quota.timer >/dev/null 2>&1
+systemctl restart vpn-quota.timer
+"$BIN" quota
 
 install -d -m 755 "$APPS_DIR"
 cat > "$APPS_DIR/vpn.conf" <<EOF

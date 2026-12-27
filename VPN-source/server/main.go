@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	version = "1.0.3"
+	version = "1.1.0"
 	dataDir = "/var/lib/vpn"
 )
 
@@ -36,6 +36,9 @@ const usage = `VPN 管理（WireGuard）
   vpnctl admin 名稱 | unadmin 名稱     設為管理員｜取消管理員
   vpnctl set [--host 位址] [--port 埠] [--dns 1.1.1.1,1.0.0.1]
                                     修改連線設定（位址或埠改變後，裝置要重新匯入設定）
+  vpnctl quota                      本月用量與上限
+  vpnctl quota set 5000 8000        5000 GB 時通知，8000 GB 時停用 VPN，下個月自動恢復（set 0 = 不限制）
+  vpnctl quota webhook              設定用量的 Discord 通知
   vpnctl log [-f]                   最近的紀錄
   vpnctl restart                    重新啟動
   vpnctl vm-menu                    給 vm 的管理選單（vm 按 v）
@@ -98,7 +101,12 @@ func command(cmd string, args []string) error {
 			a = []string{"journalctl", "-u", "vpn", "-f"}
 		}
 		return syscall.Exec("/usr/bin/journalctl", a, os.Environ())
+	case "quota":
+		return quotaCommand(args)
 	case "restart":
+		if q, err := currentQuota(); err == nil && q.Stopped {
+			return errors.New("本月用量已達上限。要繼續使用，請先調高上限：vpnctl quota set 通知GB 停用GB")
+		}
 		if _, err := run("", "systemctl", "restart", "vpn"); err != nil {
 			return err
 		}
@@ -320,6 +328,9 @@ func show(s *State, cmd string, args []string) error {
 		fmt.Printf("內部網段 ：%s\n", s.Subnet)
 		fmt.Printf("裝置     ：%d 台，%d 台連線中\n", len(s.Devices), online)
 		fmt.Printf("流量     ：下載 %s，上傳 %s（VPN 服務啟動後累計）\n", size(tx), size(rx))
+		if q, err := currentQuota(); err == nil {
+			fmt.Printf("每月上限 ：%s\n", q.summary())
+		}
 		fmt.Printf("\n連不上時，先確認 Oracle 安全清單有開 UDP %d（不是 TCP）。\n", s.Port)
 	case "list":
 		if len(s.Devices) == 0 {
@@ -345,10 +356,15 @@ func show(s *State, cmd string, args []string) error {
 
 // vmMenu 的格式見 oracle-vm 的 vm.py（app_menu）
 func vmMenu(s *State, running bool, online int) {
+	q, qerr := currentQuota()
+	usage := ""
+	if qerr == nil {
+		usage = "，" + q.summary()
+	}
 	if running {
-		fmt.Printf("status\t%d 台裝置，%d 台連線中\n", len(s.Devices), online)
+		fmt.Printf("status\t%d 台裝置，%d 台連線中%s\n", len(s.Devices), online, usage)
 	} else {
-		fmt.Println("status\t服務沒有在執行")
+		fmt.Printf("status\t服務沒有在執行%s\n", usage)
 	}
 	item := func(f ...string) { fmt.Println("item\t" + strings.Join(f, "\t")) }
 	item("狀態（連線位址、裝置數、流量）", "show", "status")
@@ -362,6 +378,15 @@ func vmMenu(s *State, running bool, online int) {
 		item("設為管理員", "pick", "admin {}", "讓 {} 可以在 App 裡新增、停用、刪除裝置？", "names --user")
 		item("取消管理員", "pick", "unadmin {}", "{} 不能再管理裝置？|VPN 連線不受影響。", "names --admin")
 		item("刪除裝置", "pick", "remove {}", "刪除 {}？|它的設定會立刻失效，不能復原。", "names")
+	}
+	if qerr == nil {
+		limit := "目前不限制"
+		if q.StopGB > 0 {
+			limit = fmt.Sprintf("目前 %d %d，輸入 0 = 不限制", q.WarnGB, q.StopGB)
+		}
+		item("本月用量與上限", "show", "quota")
+		item("調整每月用量上限", "input", "quota set", "通知和停用的 GB 數，用空白分隔（"+limit+"）")
+		item("設定用量的 Discord 通知", "run", "quota webhook")
 	}
 	item("重新設定連線位址、連接埠、DNS", "install", "--reconfigure", "會重新詢問連線位址、UDP 連接埠和 DNS。|改了位址或連接埠，所有裝置都要重新產生設定並匯入。")
 	item("移除 VPN", "install", "--uninstall", "移除 VPN 服務、防火牆規則和所有裝置的設定？|所有裝置都會連不上，不能復原。")
