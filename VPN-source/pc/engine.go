@@ -234,20 +234,22 @@ func configure(luid winipcfg.LUID, p *Profile, s Settings) error {
 		if !a.IsValid() {
 			continue
 		}
-		err := luid.SetIPAddressesForFamily(fam, []netip.Prefix{netip.PrefixFrom(a, bits)})
-		if !v4 && err != nil {
-			continue // 這台電腦關掉了 IPv6
-		}
-		if err != nil {
-			return err
-		}
 		var routes []*winipcfg.RouteData
 		for _, r := range s.Routes {
 			if r.Addr().Is4() == v4 {
 				routes = append(routes, &winipcfg.RouteData{Destination: r, NextHop: hop, Metric: 0})
 			}
 		}
-		if err := luid.SetRoutesForFamily(fam, routes); err != nil {
+		// 一定要先設路由再設位址：SetRoutesForFamily 會清掉介面卡上的所有路由，
+		// 包括 Windows 為位址自動建立的本機路由，少了它收到的封包會全部被丟掉
+		err := luid.SetRoutesForFamily(fam, routes)
+		if err == nil {
+			err = luid.SetIPAddressesForFamily(fam, []netip.Prefix{netip.PrefixFrom(a, bits)})
+		}
+		if !v4 && err != nil {
+			continue // 這台電腦關掉了 IPv6
+		}
+		if err != nil {
 			return err
 		}
 		row, err := luid.IPInterface(fam)

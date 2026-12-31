@@ -154,6 +154,7 @@ See [`VPN-source/README.md`](VPN-source/README.md) (Chinese).
 | Can't connect on some Wi-Fi networks | The network may block UDP. Try another port with `--reconfigure` and update the security list |
 | Two devices keep disconnecting each other | They share one configuration. Add each device separately |
 | Connected, but no 裝置 (Devices) tab | The device isn't an administrator. In `vm`, press `v` and choose 設為管理員 |
+| Windows shows 已連線 (connected), but 目前 IP (current IP) shows 查不到 (unavailable) and nothing loads | Versions up to v1.1.1 do this on some PCs. Run `VPN.exe` from v1.1.2 or later and choose 更新 (Update) |
 | Connected, but web pages don't load | Check the service with `sudo vpnctl status`; try another DNS server with `--reconfigure` |
 | Printer or NAS unreachable with the VPN on | In 設定 (Settings), turn on 區域網路不走 VPN |
 | No internet at all after the VPN drops | That's the kill switch. Turn the VPN off to restore access |
