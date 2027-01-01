@@ -22,7 +22,7 @@ p{margin:0 0 10px}.dim{color:var(--dim);font-size:13px}.err{color:var(--err)}.wa
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.del{color:var(--err)}.btn:disabled{opacity:.5;cursor:default}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .hero{text-align:center;padding:26px 16px 20px}
 #power{width:148px;height:148px;border-radius:50%;border:6px solid var(--line);background:var(--card);color:var(--dim);cursor:pointer;transition:.2s}
 #power svg{width:58px;height:58px}
@@ -38,7 +38,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .sw{appearance:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0;transition:.15s}
 .sw:after{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.15s}
 .sw:checked{background:var(--on)}.sw:checked:after{left:21px}
-input[type=text],textarea{width:100%;font:inherit;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);user-select:text}
+input[type=text],textarea,select{width:100%;font:inherit;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);user-select:text}
 textarea{min-height:96px;resize:vertical;font-family:Consolas,monospace;font-size:13px}
 .tag{font-size:12px;background:var(--soft);color:var(--accent);border-radius:5px;padding:1px 6px;margin-left:6px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:7px}.dot.on{background:var(--on)}
@@ -89,6 +89,9 @@ dialog::backdrop{background:#0008}
       <div class="row"><div>開機時自動連線<div class="dim" id="auto-note"></div></div><input type="checkbox" class="sw" id="set-auto" aria-label="開機時自動連線"></div>
       <div class="row" id="kill-row"><div>斷線保護<div class="dim">VPN 中斷時阻擋上網，避免真實 IP 外洩；自己按關閉時不會阻擋</div></div><input type="checkbox" class="sw" id="set-kill" aria-label="斷線保護"></div>
       <div class="row" id="lock-row"><div>斷線保護<div class="dim">由 Android 系統提供：在 VPN 設定按齒輪，開啟「永久連線的 VPN」和「封鎖沒有使用 VPN 的連線」</div></div><button class="btn" id="lock-go">開啟</button></div></div>
+    <div class="card"><h2>阻擋內容</h2>
+      <p><select id="set-filter" aria-label="阻擋內容"><option value="off">不阻擋</option><option value="ads">廣告、追蹤與釣魚網站（AdGuard）</option><option value="malware">只擋惡意網站（Cloudflare）</option></select></p>
+      <div class="dim">連上 VPN 時，這台裝置改用有過濾功能的 DNS。擋不掉 YouTube 等和內容同網域的廣告；網站不正常時，請先改成「不阻擋」</div></div>
     <div class="card"><h2>分流</h2>
       <div class="row"><div>區域網路不走 VPN<div class="dim">可以使用家裡的印表機、NAS、路由器</div></div><input type="checkbox" class="sw" id="set-lan" aria-label="區域網路不走 VPN"></div>
       <div class="row"><div>不走 VPN 的 IP<div class="dim">一行一個 IP 或網段，例如 203.0.113.0/24</div></div></div>
@@ -149,12 +152,15 @@ function subtract(net, outs) {
   const len = net.len + 1, half = 1n << BigInt(net.bits - len);
   return [{bits: net.bits, len, v: net.v}, {bits: net.bits, len, v: net.v + half}].flatMap(n => subtract(n, outs));
 }
+// 阻擋內容：改用有過濾功能的 DNS；空的代表用設定檔裡的 DNS
+const FILTERS = {off: [], ads: ['94.140.14.14', '94.140.15.15'], malware: ['1.1.1.2', '1.0.0.2']};
+const filterDns = filter => FILTERS[filter] || [];
 // profile：address4、address6、dns。VPN 內部網段和 DNS 一定走 VPN。
-function buildRoutes(profile, lan, bypass) {
+function buildRoutes(profile, lan, bypass, dns = []) {
   const excluded = [...(lan ? LAN : []), ...bypass];
   const outs = excluded.map(parseNet);
   const routes = [parseNet('0.0.0.0/0'), parseNet('::/0')].flatMap(n => subtract(n, outs));
-  const must = [profile.address4 && profile.address4 + '/24', profile.address6 && profile.address6 + '/64', ...(profile.dns || [])]
+  const must = [profile.address4 && profile.address4 + '/24', profile.address6 && profile.address6 + '/64', ...(dns.length ? dns : profile.dns || [])]
     .filter(Boolean).map(parseNet).filter(m => m && !routes.some(r => covers(r, m)));
   return {routes: [...routes, ...must].map(fmtNet), excluded: outs.map(fmtNet)};
 }
@@ -213,7 +219,7 @@ function render() {
   $('s-rx').textContent = S.status === 'off' ? '—' : size(S.rx) + speed('rx');
   $('s-tx').textContent = S.status === 'off' ? '—' : size(S.tx) + speed('tx');
   if (!on) { $('s-ms').textContent = '—'; me = null; if (page === 'devices') page = 'home'; }
-  $('set-auto').checked = S.settings.autoConnect; $('set-kill').checked = S.settings.killSwitch; $('set-lan').checked = S.settings.lan;
+  $('set-auto').checked = S.settings.autoConnect; $('set-kill').checked = S.settings.killSwitch; $('set-lan').checked = S.settings.lan; $('set-filter').value = S.settings.filter || 'off';
   $('auto-note').textContent = isPC() ? '不用登入 Windows 就會連線' : '手機重新開機後自動連線';
   $('kill-row').hidden = !isPC(); $('lock-row').hidden = isPC(); $('apps-go').hidden = isPC(); $('uninstall').hidden = !isPC();
   if (document.activeElement !== $('set-bypass') && !$('set-bypass').dataset.dirty) $('set-bypass').value = S.settings.bypass.join('\n');
@@ -250,8 +256,8 @@ async function doImport(text) {
   toast('已匯入。設定檔含私密金鑰，請刪除下載的檔案');
 }
 async function saveSettings(change, profile) {
-  const s = {...S.settings, ...change}, p = profile || S.profile;
-  try { await native('saveSettings', {...s, ...(p ? buildRoutes(p, s.lan, s.bypass) : {routes: [], excluded: []})}); }
+  const s = {...S.settings, ...change}, p = profile || S.profile, dns = filterDns(s.filter);
+  try { await native('saveSettings', {...s, dns, ...(p ? buildRoutes(p, s.lan, s.bypass, dns) : {routes: [], excluded: []})}); }
   finally { await refresh(); }
 }
 
@@ -263,6 +269,7 @@ click('power', async () => { await native(S.status === 'off' || S.status === 'er
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', run(async () => { importing = false; page = b.dataset.p; show(); if (page === 'devices') await devices(); })));
 for (const [id, k] of [['set-auto', 'autoConnect'], ['set-kill', 'killSwitch'], ['set-lan', 'lan']])
   $(id).addEventListener('change', run(async e => saveSettings({[k]: e.target.checked})));
+$('set-filter').addEventListener('change', run(async e => saveSettings({filter: e.target.value})));
 $('set-bypass').addEventListener('input', () => { $('set-bypass').dataset.dirty = '1'; });
 click('bypass-save', async () => {
   const l = $('set-bypass').value.split(/[\s,]+/).filter(Boolean), bad = l.filter(x => { const n = parseNet(x); return !n || n.len === 0; });

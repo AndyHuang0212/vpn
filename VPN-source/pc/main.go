@@ -8,7 +8,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-const version = "1.1.2"
+const version = "1.2.0"
 
 func main() {
 	cmd := ""

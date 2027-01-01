@@ -77,8 +77,25 @@ Add other devices from an administrator device: open 裝置 (Devices), enter a n
 | Kill switch | Built in, on by default | Android's "Block connections without VPN" |
 | Bypass for the local network or chosen IPs | Yes | Yes |
 | Bypass for chosen apps | No | Yes |
+| Ad or malware blocking (optional) | Yes | Yes |
 
 > With the kill switch on, all internet access is blocked if the VPN drops. Turning the VPN off yourself restores normal access.
+
+### Blocking ads or malware
+
+Choose an option in 設定 (Settings) → 阻擋內容 (Blocking). It is off by default and set per device; the VM doesn't need an update.
+
+| Option | DNS used |
+|---|---|
+| 不阻擋 (off) | The DNS in the configuration file |
+| 廣告、追蹤與釣魚網站 (ads, trackers and phishing) | AdGuard (`94.140.14.14`, `94.140.15.15`) |
+| 只擋惡意網站 (malware only) | Cloudflare (`1.1.1.2`, `1.0.0.2`) |
+
+- It works by refusing to look up ad or malware domains, so it can't block ads served from the same domain as the content (YouTube, for example), and it doesn't replace antivirus software.
+- If the browser's Secure DNS or Android's Private DNS is set to another provider, blocking has no effect. Set it to automatic or off.
+- Apps that bypass the VPN are not filtered.
+- On iPhone, Mac and Linux, change the DNS in the WireGuard app to an address above.
+- To block YouTube ads, use a browser-based blocker such as Firefox with uBlock Origin. It works alongside the VPN.
 
 ### Windows
 
@@ -121,7 +138,7 @@ Install the official [WireGuard](https://www.wireguard.com/install/) app and sca
 | Status and logs | Press `v` in `vm`, or run `sudo vpnctl status` and `sudo vpnctl log` |
 | Monthly usage and limit | Press `v` in `vm`, or run `sudo vpnctl quota`; see below |
 | Update | Upload the new folder, then run `sudo bash install.sh --update` (with oracle-vm, just choose `4` in `vm.bat`) |
-| Change address, port or DNS | `sudo bash install.sh --reconfigure`; after changing the address or port, every device needs a new configuration |
+| Change address, port or DNS | `sudo bash install.sh --reconfigure`; after changing the address or port, every device needs a new configuration; a DNS change only applies to configurations issued afterwards |
 | Uninstall | `sudo bash install.sh --uninstall` |
 | Data and settings | `/var/lib/vpn` (contains keys), `/var/lib/vpn-quota` (usage) |
 
@@ -155,7 +172,9 @@ See [`VPN-source/README.md`](VPN-source/README.md) (Chinese).
 | Two devices keep disconnecting each other | They share one configuration. Add each device separately |
 | Connected, but no 裝置 (Devices) tab | The device isn't an administrator. In `vm`, press `v` and choose 設為管理員 |
 | Windows shows 已連線 (connected), but 目前 IP (current IP) shows 查不到 (unavailable) and nothing loads | Versions up to v1.1.1 do this on some PCs. Run `VPN.exe` from v1.1.2 or later and choose 更新 (Update) |
-| Connected, but web pages don't load | Check the service with `sudo vpnctl status`; try another DNS server with `--reconfigure` |
+| Connected, but web pages don't load | Check the service with `sudo vpnctl status`; try another DNS server with `--reconfigure`, then issue this device a new configuration |
+| A site or app misbehaves, but works with the VPN off | If blocking is on, it may be a false positive. In 設定 (Settings), set 阻擋內容 to 不阻擋 |
+| Ads still appear with ad blocking on | Restart the browser and check its Secure DNS setting and Android's Private DNS. Same-domain ads such as YouTube's can't be blocked |
 | Printer or NAS unreachable with the VPN on | In 設定 (Settings), turn on 區域網路不走 VPN |
 | No internet at all after the VPN drops | That's the kill switch. Turn the VPN off to restore access |
 | No device can connect all of a sudden | The monthly limit may have been reached. Press `v` in `vm` to check, and raise the limit if needed |
@@ -177,6 +196,7 @@ See [`VPN-source/README.md`](VPN-source/README.md) (Chinese).
 - VPN devices can't reach other services on the VM (such as RCON), the Oracle private network or each other.
 - The VPN hides your IP address and encrypts traffic as far as the VM. Beyond the VM it is ordinary internet traffic. Sites see the VM's address, and you remain responsible for what you do.
 - The apps connect only to your VM, plus `api.ipify.org` to look up the current IP address.
+- DNS lookups leave from the VM. With blocking on, AdGuard or Cloudflare handles them and can see the domains and the VM's address.
 
 ## License
 

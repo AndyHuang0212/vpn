@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	version = "1.1.2"
+	version = "1.2.0"
 	dataDir = "/var/lib/vpn"
 )
 

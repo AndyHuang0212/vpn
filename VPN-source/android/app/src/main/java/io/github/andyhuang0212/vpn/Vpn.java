@@ -107,11 +107,14 @@ final class Vpn implements Tunnel {
                 "{\"lan\":false,\"bypass\":[],\"apps\":[],\"autoConnect\":false,\"killSwitch\":false,\"routes\":[]}"));
     }
 
-    /** 匯入的設定加上分流：routes 由介面算好（index.html 的 buildRoutes） */
+    /** 匯入的設定加上分流和阻擋內容：routes、dns 由介面算好（index.html 的 buildRoutes、filterDns） */
     static Config build(Config c, JSONObject settings, java.util.function.Predicate<String> installed) throws Exception {
         Interface in = c.getInterface();
         Interface.Builder ib = new Interface.Builder().setKeyPair(in.getKeyPair()).addAddresses(in.getAddresses())
-                .addDnsServers(in.getDnsServers()).setMtu(in.getMtu().orElse(1380));
+                .setMtu(in.getMtu().orElse(1380));
+        JSONArray dns = settings.optJSONArray("dns");   // 舊版存的設定沒有這一項
+        if (dns == null || dns.length() == 0) ib.addDnsServers(in.getDnsServers());
+        else for (int i = 0; i < dns.length(); i++) ib.addDnsServer(InetNetwork.parse(dns.getString(i)).getAddress());
         JSONArray apps = settings.getJSONArray("apps");
         for (int i = 0; i < apps.length(); i++)
             if (installed.test(apps.getString(i))) ib.excludeApplication(apps.getString(i));   // 已移除的 App 會讓連線失敗
@@ -170,6 +173,8 @@ final class Vpn implements Tunnel {
     void saveSettings(JSONObject s) throws Exception {
         JSONArray r = s.getJSONArray("routes");
         for (int i = 0; i < r.length(); i++) InetNetwork.parse(r.getString(i));
+        JSONArray dns = s.optJSONArray("dns");
+        for (int i = 0; dns != null && i < dns.length(); i++) InetNetwork.parse(dns.getString(i));
         s.remove("excluded");
         prefs.edit().putString("settings", s.toString()).apply();
         if (up) connect();

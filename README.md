@@ -75,8 +75,25 @@ sudo bash install.sh
 | 斷線保護 | 內建，預設開啟 | 用 Android 系統的「封鎖沒有使用 VPN 的連線」 |
 | 區域網路、指定 IP 不走 VPN | 有 | 有 |
 | 指定 App 不走 VPN | 沒有 | 有 |
+| 阻擋廣告或惡意網站（選用） | 有 | 有 |
 
 > 斷線保護開著時，VPN 中斷會擋住所有上網；自己按關閉則恢復一般上網。
+
+### 阻擋廣告或惡意網站
+
+在「設定」→「阻擋內容」選擇，預設不阻擋。每台裝置各自設定，不用更新 VM。
+
+| 選項 | 使用的 DNS |
+|---|---|
+| 不阻擋 | 設定檔裡的 DNS |
+| 廣告、追蹤與釣魚網站 | AdGuard（`94.140.14.14`、`94.140.15.15`） |
+| 只擋惡意網站 | Cloudflare（`1.1.1.2`、`1.0.0.2`） |
+
+- 原理是讓廣告或惡意網域查不到 IP，所以擋不掉和內容同網域的廣告（例如 YouTube），也不能取代防毒軟體。
+- 瀏覽器的「安全 DNS」或 Android 的「私人 DNS」如果指定了其他業者，阻擋會失效，請改回自動或關閉。
+- 不走 VPN 的 App 不會被阻擋。
+- iPhone、Mac、Linux 可以在 WireGuard App 裡把 DNS 改成上表的位址。
+- 想擋 YouTube 廣告，可以在瀏覽器裡擋，例如 Firefox 加 uBlock Origin，能和 VPN 同時使用。
 
 ### Windows
 
@@ -119,7 +136,7 @@ sudo bash install.sh
 | 狀態、記錄 | `vm` 按 `v`，或 `sudo vpnctl status`、`sudo vpnctl log` |
 | 每月用量與上限 | `vm` 按 `v`，或 `sudo vpnctl quota`，說明見下方 |
 | 更新 | 上傳新版資料夾後執行 `sudo bash install.sh --update`（oracle-vm 使用者用 `vm.bat` 選 `4` 即可） |
-| 改位址、連接埠、DNS | `sudo bash install.sh --reconfigure`；改位址或連接埠後，每台裝置都要重新產生設定 |
+| 改位址、連接埠、DNS | `sudo bash install.sh --reconfigure`；改位址或連接埠後，每台裝置都要重新產生設定；DNS 只影響之後新增或重新產生的設定 |
 | 移除 | `sudo bash install.sh --uninstall` |
 | 資料與設定 | `/var/lib/vpn`（含金鑰）、`/var/lib/vpn-quota`（用量） |
 
@@ -153,7 +170,9 @@ VM 的公用 IP 如果會變，請在 Oracle 設定保留的公用 IP，或安�
 | 兩台裝置輪流斷線 | 它們用了同一份設定，請各自新增 |
 | 已連線但沒有「裝置」頁 | 這台不是管理員：在 `vm` 按 `v` → 設為管理員 |
 | Windows 顯示「已連線」，但「目前 IP」查不到、完全不能上網 | v1.1.1 以前的版本在部分電腦會這樣。執行 v1.1.2 以後的 `VPN.exe`，按「更新」 |
-| 連上後打不開網頁 | `sudo vpnctl status` 確認服務；換一個 DNS（`--reconfigure`） |
+| 連上後打不開網頁 | `sudo vpnctl status` 確認服務；換一個 DNS（`--reconfigure`，再重新產生這台裝置的設定） |
+| 某些網站或 App 不正常，關閉 VPN 就好 | 如果有開阻擋內容，可能是誤擋：設定 →「阻擋內容」改成「不阻擋」 |
+| 選了阻擋廣告，還是看得到廣告 | 重新開啟瀏覽器，並檢查瀏覽器的「安全 DNS」和 Android 的「私人 DNS」；YouTube 等同網域的廣告擋不掉 |
 | 開 VPN 後不能用印表機、NAS | 設定 → 開啟「區域網路不走 VPN」 |
 | VPN 斷線後完全不能上網 | 這是斷線保護：按一下關閉 VPN 就會恢復 |
 | 所有裝置突然都連不上 | 可能達到每月用量上限：在 `vm` 按 `v` 查看，需要時調高上限 |
@@ -175,6 +194,7 @@ VM 的公用 IP 如果會變，請在 Oracle 設定保留的公用 IP，或安�
 - 連上 VPN 的裝置連不到 VM 的其他服務（例如 RCON）、Oracle 內網和其他 VPN 裝置。
 - VPN 會隱藏你的 IP，並加密到 VM 這一段；VM 之後和一般上網相同。網站看到的是 VM 的 IP，責任仍在你身上。
 - App 只會連到你的 VM，另外用 `api.ipify.org` 查詢目前 IP。
+- DNS 查詢從 VM 送出。選了阻擋內容時由 AdGuard 或 Cloudflare 處理，它們看得到查詢的網域和 VM 的 IP。
 
 ## 授權
 

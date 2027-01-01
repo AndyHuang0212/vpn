@@ -153,13 +153,28 @@ type Settings struct {
 	Apps        []string       `json:"apps"` // 只有 Android 用
 	AutoConnect bool           `json:"autoConnect"`
 	KillSwitch  bool           `json:"killSwitch"`
+	Filter      string         `json:"filter"`        // 阻擋內容的選項，只給介面顯示
+	DNS         []netip.Addr   `json:"dns,omitempty"` // 阻擋內容用的 DNS；空的代表用設定檔裡的
 	Routes      []netip.Prefix `json:"routes,omitempty"`
 	Excluded    []netip.Prefix `json:"excluded,omitempty"`
+}
+
+// dns 是連線時要用的 DNS
+func (s *Settings) dns(p *Profile) []netip.Addr {
+	if len(s.DNS) > 0 {
+		return s.DNS
+	}
+	return p.DNS
 }
 
 func (s *Settings) check() error {
 	if len(s.Routes) > 4000 || len(s.Excluded) > 500 {
 		return errors.New("不走 VPN 的 IP 太多了")
+	}
+	for _, d := range s.DNS {
+		if !d.IsValid() {
+			return errors.New("DNS 格式不對")
+		}
 	}
 	for _, l := range [][]netip.Prefix{s.Routes, s.Excluded} {
 		for i, p := range l {

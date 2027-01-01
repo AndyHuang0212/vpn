@@ -50,6 +50,24 @@ func TestUAPI(t *testing.T) {
 	}
 }
 
+func TestFilterDNS(t *testing.T) {
+	p, _ := parseConf(sample())
+	var s Settings
+	if got := s.dns(p); len(got) != 2 || got[0].String() != "1.1.1.1" {
+		t.Error("不阻擋時要用設定檔的 DNS：", got)
+	}
+	if err := json.Unmarshal([]byte(`{"filter":"ads","dns":["94.140.14.14"]}`), &s); err != nil || s.check() != nil {
+		t.Fatal(err)
+	}
+	if got := s.dns(p); len(got) != 1 || got[0].String() != "94.140.14.14" {
+		t.Error("阻擋時要改用過濾的 DNS：", got)
+	}
+	s.DNS = []netip.Addr{{}}
+	if s.check() == nil {
+		t.Error("壞的 DNS 要拒絕")
+	}
+}
+
 func TestServiceState(t *testing.T) {
 	s := &Service{dir: t.TempDir(), cfg: defaultConfig()}
 	call := func(m string, a any) (any, error) { b, _ := json.Marshal(a); return s.handle(m, b) }

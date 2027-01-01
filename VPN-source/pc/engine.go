@@ -264,7 +264,7 @@ func configure(luid winipcfg.LUID, p *Profile, s Settings) error {
 			return err
 		}
 		var dns []netip.Addr
-		for _, d := range p.DNS {
+		for _, d := range s.dns(p) {
 			if d.Is4() == v4 {
 				dns = append(dns, d)
 			}
