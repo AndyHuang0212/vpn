@@ -4,21 +4,6 @@
 
 用自己的 Oracle Cloud VM（例如東京）架設 VPN，在 Windows 和 Android 上一鍵開關，並在 App 裡管理所有裝置。底層是 [WireGuard](https://www.wireguard.com)，iPhone、Mac、Linux 可以用官方 WireGuard App。
 
-> 文件中的 `203.0.113.10`、`vpn.example.com` 都是範例，請換成你自己的 IP 和網域。
-
-## 目錄
-
-- [包含的檔案](#包含的檔案)
-- [快速開始](#快速開始)
-- [電腦與手機 App](#電腦與手機-app)
-- [管理裝置](#管理裝置)
-- [管理伺服器](#管理伺服器)
-- [自行編譯](#自行編譯)
-- [疑難排解](#疑難排解)
-- [安全注意事項](#安全注意事項)
-- [授權](#授權)
-- [第三方軟體](#第三方軟體)
-
 ## 包含的檔案
 
 | 資料夾 | 用途 |
@@ -26,7 +11,7 @@
 | `VPN-PC/` | Windows 10 / 11 程式（x64） |
 | `VPN-Android/` | Android 8 以上的 APK |
 | `web/vpn/` | VM 安裝檔（Ubuntu 22.04 / 24.04，ARM64 / x86-64） |
-| `VPN-source/` | 原始碼與編譯方式 |
+| `VPN-source/` | 原始碼，編譯方式看 [`README.md`](VPN-source/README.md) |
 
 ## 快速開始
 
@@ -47,10 +32,9 @@ VM 內的防火牆由安裝程式設定。不需要網域。
 
 搭配 [oracle-vm](https://github.com/AndyHuang0212/oracle-vm) 管理工具：
 
-1. 把 `web/vpn` 資料夾放到 `vm.bat` 旁邊的 `web/vpn`。
-2. 執行 `vm.bat` 選 `4` 上傳。
-3. 再選 `1` 開啟 `vm`，按 `v`，照畫面設定。大部分直接按 Enter 就好。
-4. 最後會建立第一台裝置（管理員），顯示 QR code，並可以把設定檔下載到電腦。
+1. 把 `web/vpn` 資料夾放到 `vm.bat` 旁邊的 `web/vpn`，執行 `vm.bat` 選 `4` 上傳。
+2. 再選 `1` 開啟 `vm`，按 `v`，照畫面設定。大部分直接按 Enter 就好。
+3. 最後會建立第一台裝置（管理員），顯示 QR code，並可以把設定檔下載到電腦。
 
 不使用 oracle-vm 時，把 `web/vpn` 整個資料夾上傳到 VM，在資料夾裡執行：
 
@@ -90,11 +74,9 @@ sudo bash install.sh
 | 廣告、追蹤與釣魚網站 | AdGuard（`94.140.14.14`、`94.140.15.15`） |
 | 只擋惡意網站 | Cloudflare（`1.1.1.2`、`1.0.0.2`） |
 
-- 原理是讓廣告或惡意網域查不到 IP，所以擋不掉和內容同網域的廣告（例如 YouTube），也不能取代防毒軟體。
+- 原理是讓廣告或惡意網域查不到 IP，所以擋不掉和內容同網域的廣告（例如 YouTube，可改用 Firefox 加 uBlock Origin），也不能取代防毒軟體。
 - 瀏覽器的「安全 DNS」或 Android 的「私人 DNS」如果指定了其他業者，阻擋會失效，請改回自動或關閉。
-- 不走 VPN 的 App 不會被阻擋。
-- iPhone、Mac、Linux 可以在 WireGuard App 裡把 DNS 改成上表的位址。
-- 想擋 YouTube 廣告，可以在瀏覽器裡擋，例如 Firefox 加 uBlock Origin，能和 VPN 同時使用。
+- 不走 VPN 的 App 不會被阻擋。iPhone、Mac、Linux 可以在 WireGuard App 裡把 DNS 改成上表的位址。
 
 ### 更新 App
 
@@ -135,8 +117,7 @@ sudo bash install.sh
 | 刪除 | 有 | 有 | `sudo vpnctl remove 名稱` |
 
 - 最多 253 台。
-- 伺服器不保存裝置的私密金鑰，所以設定只會顯示一次。
-- 設定弄丟了就重新產生，舊的會立刻失效。
+- 伺服器不保存裝置的私密金鑰，所以設定只會顯示一次。弄丟了就重新產生，舊的會立刻失效。
 - 手機遺失時，刪除那台裝置即可。
 
 ## 管理伺服器
@@ -166,10 +147,6 @@ VM 的公用 IP 如果會變，請在 Oracle 設定保留的公用 IP，或安�
 - 每 5 分鐘檢查一次，上傳和下載都計入，月份以 UTC 計算。
 - 達到上限後，調高上限就會立刻恢復。
 - 只計算 VPN 的流量，VM 上的其他服務不算在內，所以上限要留空間。它也不能取代 Oracle 的預算警示。
-
-## 自行編譯
-
-步驟看 [`VPN-source/README.md`](VPN-source/README.md)。
 
 ## 疑難排解
 
@@ -208,9 +185,7 @@ VM 的公用 IP 如果會變，請在 Oracle 設定保留的公用 IP，或安�
 
 ## 授權
 
-本專案的程式以 [MIT License](LICENSE) 授權；下列第三方軟體依各自的授權條款。
-
-## 第三方軟體
+本專案的程式以 [MIT License](LICENSE) 授權，第三方軟體依各自的條款：
 
 - [wireguard-go、wireguard-windows](https://www.wireguard.com)：MIT License。
 - [WireGuard tunnel library for Android](https://git.zx2c4.com/wireguard-android/)：Apache License 2.0。

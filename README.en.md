@@ -6,21 +6,6 @@ Run a VPN on your own Oracle Cloud VM (in Tokyo, for example), switch it on and 
 
 The apps and the VM tools are in Traditional Chinese.
 
-> `203.0.113.10` and `vpn.example.com` are examples. Replace them with your own IP address and domain.
-
-## Contents
-
-- [What's included](#whats-included)
-- [Quick start](#quick-start)
-- [PC and phone apps](#pc-and-phone-apps)
-- [Managing devices](#managing-devices)
-- [Managing the server](#managing-the-server)
-- [Building from source](#building-from-source)
-- [Troubleshooting](#troubleshooting)
-- [Security notes](#security-notes)
-- [License](#license)
-- [Third-party software](#third-party-software)
-
 ## What's included
 
 | Folder | Purpose |
@@ -28,7 +13,7 @@ The apps and the VM tools are in Traditional Chinese.
 | `VPN-PC/` | Windows 10 / 11 app (x64) |
 | `VPN-Android/` | APK for Android 8 and later |
 | `web/vpn/` | VM installer (Ubuntu 22.04 / 24.04, ARM64 / x86-64) |
-| `VPN-source/` | Source code and build steps |
+| `VPN-source/` | Source code; build steps are in its [`README.md`](VPN-source/README.md) (Chinese) |
 
 ## Quick start
 
@@ -49,10 +34,9 @@ The installer sets up the firewall inside the VM. You don't need a domain.
 
 With the [oracle-vm](https://github.com/AndyHuang0212/oracle-vm) tools:
 
-1. Put the `web/vpn` folder in `web/vpn` next to `vm.bat`.
-2. Run `vm.bat` and choose `4` to upload it.
-3. Choose `1` to open `vm`, press `v` and follow the prompts. The defaults suit most setups.
-4. The last step creates your first device (an administrator), shows its QR code and offers to download its configuration file to your PC.
+1. Put the `web/vpn` folder in `web/vpn` next to `vm.bat`, then run `vm.bat` and choose `4` to upload it.
+2. Choose `1` to open `vm`, press `v` and follow the prompts. The defaults suit most setups.
+3. The last step creates your first device (an administrator), shows its QR code and offers to download its configuration file to your PC.
 
 Without oracle-vm, upload the whole `web/vpn` folder to the VM and run this inside it:
 
@@ -92,11 +76,9 @@ Choose an option in 設定 (Settings) → 阻擋內容 (Blocking). It is off by 
 | 廣告、追蹤與釣魚網站 (ads, trackers and phishing) | AdGuard (`94.140.14.14`, `94.140.15.15`) |
 | 只擋惡意網站 (malware only) | Cloudflare (`1.1.1.2`, `1.0.0.2`) |
 
-- It works by refusing to look up ad or malware domains, so it can't block ads served from the same domain as the content (YouTube, for example), and it doesn't replace antivirus software.
+- It works by refusing to look up ad or malware domains, so it can't block ads served from the same domain as the content (for YouTube, use Firefox with uBlock Origin instead), and it doesn't replace antivirus software.
 - If the browser's Secure DNS or Android's Private DNS is set to another provider, blocking has no effect. Set it to automatic or off.
-- Apps that bypass the VPN are not filtered.
-- On iPhone, Mac and Linux, change the DNS in the WireGuard app to an address above.
-- To block YouTube ads, use a browser-based blocker such as Firefox with uBlock Origin. It works alongside the VPN.
+- Apps that bypass the VPN are not filtered. On iPhone, Mac and Linux, change the DNS in the WireGuard app to an address above.
 
 ### Updating the apps
 
@@ -137,8 +119,7 @@ Install the official [WireGuard](https://www.wireguard.com/install/) app and sca
 | Delete | Yes | Yes | `sudo vpnctl remove NAME` |
 
 - The limit is 253 devices.
-- The server doesn't keep device private keys, so each configuration is shown only once.
-- If you lose a configuration, issue a new one; the old one stops working immediately.
+- The server doesn't keep device private keys, so each configuration is shown only once. If you lose it, issue a new one; the old one stops working immediately.
 - If you lose a phone, delete its device.
 
 ## Managing the server
@@ -168,10 +149,6 @@ This helps you stay within the cloud provider's free transfer allowance. By defa
 - Usage is checked every 5 minutes. Uploads and downloads both count, and months follow UTC.
 - After the limit is reached, raising it restores the VPN immediately.
 - Only VPN traffic is counted, not other services on the VM, so leave some room. It doesn't replace an Oracle budget alert.
-
-## Building from source
-
-See [`VPN-source/README.md`](VPN-source/README.md) (Chinese).
 
 ## Troubleshooting
 
@@ -210,9 +187,7 @@ See [`VPN-source/README.md`](VPN-source/README.md) (Chinese).
 
 ## License
 
-The code in this project is under the [MIT License](LICENSE). The third-party software below has its own terms.
-
-## Third-party software
+The code in this project is under the [MIT License](LICENSE). Third-party software has its own terms:
 
 - [wireguard-go and wireguard-windows](https://www.wireguard.com): MIT License.
 - [WireGuard tunnel library for Android](https://git.zx2c4.com/wireguard-android/): Apache License 2.0.

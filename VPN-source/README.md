@@ -19,12 +19,9 @@ powershell -ExecutionPolicy Bypass -File build.ps1              # 全部
 powershell -ExecutionPolicy Bypass -File build.ps1 -Only pc     # 只編譯 pc、server 或 android
 ```
 
-它會先跑測試，再把結果放到對應的資料夾。需要：
+它會先跑測試，再把結果放到對應的資料夾。需要 Go（版本看 `go.mod`）；Android 版另外需要 JDK 17 以上和 Android SDK（platform 36），並設定環境變數 `JAVA_HOME`、`ANDROID_HOME`。
 
-- Go（版本看 `go.mod`）
-- Android 版另外需要 JDK 17 以上和 Android SDK（platform 36），並設定環境變數 `JAVA_HOME`、`ANDROID_HOME`
-
-`pc/rsrc_windows_amd64.syso` 是圖示與版本資訊，改過 `res.rc` 或圖示後重新產生：
+`pc/rsrc_windows_amd64.syso` 是圖示與版本資訊，改過 `res.rc`、`app.manifest` 或圖示後重新產生：
 
 ```bash
 cd pc
@@ -33,11 +30,11 @@ windres --target=pe-x86-64 -O coff res.rc rsrc_windows_amd64.syso
 
 ### Android 簽章
 
-APK 要用同一把金鑰簽章，才能直接更新已安裝的版本。金鑰不在這個專案裡：用環境變數 `VPN_SIGNING` 指到 `signing.properties`（內容是 `storeFile`、`alias`、`password` 三行），沒有就改用除錯金鑰。
+APK 要用同一把金鑰簽章，才能直接更新已安裝的版本。金鑰不在這個專案裡：`signing.properties`（`storeFile`、`alias`、`password` 三行）預設讀專案旁邊的 `private/vpn-signing/`，也可以用環境變數 `VPN_SIGNING` 指定；找不到就改用除錯金鑰。
 
 ## 改版本號
 
-`server/main.go`、`pc/main.go`、`pc/res.rc`、`pc/app.manifest`、`android/app/build.gradle`（`versionCode` 也要增加）。PC 程式和背景服務的版本不同時，App 會提示更新服務。
+`server/main.go`、`pc/main.go`、`pc/res.rc`、`pc/app.manifest`、`android/app/build.gradle`（`versionCode` 也要增加），再重新產生 `syso` 並編譯。每個 Release 都要這樣做：App 比對標籤和內建版本，附上舊版的檔案會一直提示更新。PC 程式和背景服務的版本不同時，App 會提示更新服務。
 
 ## 測試
 
