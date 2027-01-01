@@ -14,7 +14,8 @@ public final class BootReceiver extends BroadcastReceiver {
         if (!Intent.ACTION_BOOT_COMPLETED.equals(a) && !Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) return;
         Vpn vpn = VpnApp.vpn(context);
         try {
-            if (vpn.settings().optBoolean("autoConnect")) VpnApp.connectInBackground(vpn);
+            boolean resume = Intent.ACTION_MY_PACKAGE_REPLACED.equals(a) && vpn.wasUp();
+            if (resume || vpn.settings().optBoolean("autoConnect")) VpnApp.connectInBackground(vpn);
         } catch (JSONException ignored) {
         }
     }

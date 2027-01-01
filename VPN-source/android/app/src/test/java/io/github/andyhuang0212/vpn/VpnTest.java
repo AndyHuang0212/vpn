@@ -1,7 +1,9 @@
 package io.github.andyhuang0212.vpn;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 import com.wireguard.config.Config;
 
@@ -30,6 +32,13 @@ public class VpnTest {
     public void rejectsBadConf() {
         for (String s : new String[]{"", "hello", "[Interface]\nPrivateKey = x", CONF.replace("Endpoint", "# Endpoint")})
             assertThrows(Exception.class, () -> Vpn.parse(s));
+    }
+
+    @Test
+    public void comparesVersions() {
+        assertTrue(Updater.newer("v1.3.0", "1.2.9"));
+        assertTrue(Updater.newer("v1.10.0", "1.9.0"));
+        for (String s : new String[]{"v1.3.0", "v1.2.9", "beta", "v1.4.0-rc1"}) assertFalse(s, Updater.newer(s, "1.3.0"));
     }
 
     @Test

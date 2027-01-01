@@ -78,6 +78,7 @@ Add other devices from an administrator device: open 裝置 (Devices), enter a n
 | Bypass for the local network or chosen IPs | Yes | Yes |
 | Bypass for chosen apps | No | Yes |
 | Ad or malware blocking (optional) | Yes | Yes |
+| In-app updates (v1.3.0 and later) | Yes | Yes |
 
 > With the kill switch on, all internet access is blocked if the VPN drops. Turning the VPN off yourself restores normal access.
 
@@ -96,6 +97,15 @@ Choose an option in 設定 (Settings) → 阻擋內容 (Blocking). It is off by 
 - Apps that bypass the VPN are not filtered.
 - On iPhone, Mac and Linux, change the DNS in the WireGuard app to an address above.
 - To block YouTube ads, use a browser-based blocker such as Firefox with uBlock Origin. It works alongside the VPN.
+
+### Updating the apps
+
+When a new version is out, the app shows 有新版本 (new version available) at the top. Choose 更新 (Update) to download and install it; your settings are kept. You can also choose 檢查更新 (Check for updates) in 設定 (Settings).
+
+- Windows asks for administrator approval once. Android asks before installing, and the first time you must allow VPN to install apps.
+- The file's hash is checked first, and a file that doesn't match isn't installed. The VPN drops for a few seconds and comes back if it was on.
+- Versions up to v1.2.0 don't have this feature. Download once from [Releases](https://github.com/AndyHuang0212/vpn/releases/latest).
+- The server on the VM is updated separately; see [Managing the server](#managing-the-server).
 
 ### Windows
 
@@ -195,7 +205,7 @@ See [`VPN-source/README.md`](VPN-source/README.md) (Chinese).
 - Management is reachable only from inside the VPN. No web page is exposed to the internet.
 - VPN devices can't reach other services on the VM (such as RCON), the Oracle private network or each other.
 - The VPN hides your IP address and encrypts traffic as far as the VM. Beyond the VM it is ordinary internet traffic. Sites see the VM's address, and you remain responsible for what you do.
-- The apps connect only to your VM, plus `api.ipify.org` to look up the current IP address.
+- The apps connect only to your VM, plus `api.ipify.org` to look up the current IP address and GitHub to check for a new version when the app is open.
 - DNS lookups leave from the VM. With blocking on, AdGuard or Cloudflare handles them and can see the domains and the VM's address.
 
 ## License

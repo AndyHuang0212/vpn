@@ -48,10 +48,22 @@ func native(hwnd win.HWND, method string, args json.RawMessage) (any, error) {
 	case "publicIp":
 		return publicIP()
 	case "setup":
-		return true, elevate("install "+currentSID(), func() bool { v, err := serviceVersion(); return err == nil && v == version })
+		return true, elevateSelf("install "+currentSID(), func() bool { v, err := serviceVersion(); return err == nil && v == version })
 	case "uninstall":
 		setRunAtLogin(false)
-		return true, elevate("uninstall", func() bool { _, err := serviceVersion(); return err != nil })
+		return true, elevateSelf("uninstall", func() bool { _, err := serviceVersion(); return err != nil })
+	case "checkUpdate":
+		r, err := findUpdate(version)
+		if err != nil || r == nil {
+			return map[string]string{"version": ""}, err
+		}
+		return map[string]string{"version": r.Version}, nil
+	case "update":
+		if err := update(); err != nil {
+			return nil, err
+		}
+		systray.Quit() // 新版已經在等這個程式結束
+		return true, nil
 	case "pickFile":
 		return pickFile(hwnd)
 	case "saveFile":
@@ -114,12 +126,16 @@ func publicIP() (string, error) {
 	return ip.String(), nil
 }
 
-// elevate 用系統管理員權限執行自己，等到 done 成立
-func elevate(args string, done func() bool) error {
+func elevateSelf(args string, done func() bool) error {
 	exe, err := os.Executable()
 	if err != nil {
 		return err
 	}
+	return elevate(exe, args, done)
+}
+
+// elevate 用系統管理員權限執行 exe，等到 done 成立
+func elevate(exe, args string, done func() bool) error {
 	verb, _ := windows.UTF16PtrFromString("runas")
 	file, _ := windows.UTF16PtrFromString(exe)
 	a, _ := windows.UTF16PtrFromString(args)

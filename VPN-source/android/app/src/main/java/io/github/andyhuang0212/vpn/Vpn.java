@@ -67,6 +67,7 @@ final class Vpn implements Tunnel {
     public void onStateChange(State s) {
         up = s == State.UP;
         if (!up) since = 0;
+        prefs.edit().putBoolean("up", up).apply();   // 更新 App 會直接結束程式，之後靠它恢復連線
         TileService.requestListeningState(context, new ComponentName(context, ToggleTile.class));
     }
 
@@ -100,6 +101,10 @@ final class Vpn implements Tunnel {
     static String name(String conf) {
         Matcher m = Pattern.compile("^# VPN = (\\S.{0,39})$", Pattern.MULTILINE).matcher(conf.replace("\r", ""));
         return m.find() ? m.group(1).trim() : "VPN";
+    }
+
+    boolean wasUp() {
+        return prefs.getBoolean("up", false);
     }
 
     JSONObject settings() throws JSONException {

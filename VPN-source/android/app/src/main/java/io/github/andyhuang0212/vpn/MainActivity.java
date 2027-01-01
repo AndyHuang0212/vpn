@@ -142,6 +142,14 @@ public final class MainActivity extends Activity {
             }
             case "api" -> reply(id, true, api(new JSONObject(args)));
             case "publicIp" -> reply(id, true, publicIp());
+            case "checkUpdate" -> {
+                Updater.Release r = Updater.find();
+                reply(id, true, new JSONObject().put("version", r == null ? "" : r.version()));
+            }
+            case "update" -> {
+                Updater.install(this);
+                reply(id, true, true);
+            }
             case "apps" -> reply(id, true, apps());
             case "scan" -> runOnUiThread(() -> {
                 if (!begin(id)) return;

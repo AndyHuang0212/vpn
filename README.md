@@ -76,6 +76,7 @@ sudo bash install.sh
 | 區域網路、指定 IP 不走 VPN | 有 | 有 |
 | 指定 App 不走 VPN | 沒有 | 有 |
 | 阻擋廣告或惡意網站（選用） | 有 | 有 |
+| App 內更新（v1.3.0 起） | 有 | 有 |
 
 > 斷線保護開著時，VPN 中斷會擋住所有上網；自己按關閉則恢復一般上網。
 
@@ -94,6 +95,15 @@ sudo bash install.sh
 - 不走 VPN 的 App 不會被阻擋。
 - iPhone、Mac、Linux 可以在 WireGuard App 裡把 DNS 改成上表的位址。
 - 想擋 YouTube 廣告，可以在瀏覽器裡擋，例如 Firefox 加 uBlock Origin，能和 VPN 同時使用。
+
+### 更新 App
+
+有新版時，App 上方會顯示「有新版本」，按「更新」就會自動下載並安裝，設定會保留。也可以在「設定」按「檢查更新」。
+
+- Windows 會請系統管理員確認一次；Android 會詢問是否安裝，第一次要允許 VPN 安裝應用程式。
+- 安裝前會核對檔案的雜湊，不符就不安裝。VPN 會中斷幾秒，原本開著的會自動恢復。
+- v1.2.0 以前的版本沒有這個功能，要先到 [Releases](https://github.com/AndyHuang0212/vpn/releases/latest) 下載一次。
+- VM 上的伺服器要另外更新，方式看[管理伺服器](#管理伺服器)。
 
 ### Windows
 
@@ -193,7 +203,7 @@ VM 的公用 IP 如果會變，請在 Oracle 設定保留的公用 IP，或安�
 - 管理功能只在 VPN 裡面連得到，沒有對外開放任何網頁。
 - 連上 VPN 的裝置連不到 VM 的其他服務（例如 RCON）、Oracle 內網和其他 VPN 裝置。
 - VPN 會隱藏你的 IP，並加密到 VM 這一段；VM 之後和一般上網相同。網站看到的是 VM 的 IP，責任仍在你身上。
-- App 只會連到你的 VM，另外用 `api.ipify.org` 查詢目前 IP。
+- App 只會連到你的 VM，另外用 `api.ipify.org` 查詢目前 IP，並在開啟 App 時到 GitHub 檢查新版。
 - DNS 查詢從 VM 送出。選了阻擋內容時由 AdGuard 或 Cloudflare 處理，它們看得到查詢的網域和 VM 的 IP。
 
 ## 授權

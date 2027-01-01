@@ -53,6 +53,7 @@ APK 要用同一把金鑰簽章，才能直接更新已安裝的版本。金鑰�
 - **管理 API** 只聽 VPN 內部的 `10.77.0.1:8778`（網段和 VM 衝突時會自動換）。用來源 IP（WireGuard 保證不能偽造）加上由預先共用金鑰算出的 token 驗證，並拒絕瀏覽器的跨站請求。token 的算法在 `server/state.go`、`pc/conf.go`、`android/.../Vpn.java`，三邊要一致。
 - **分流**由 `ui/index.html` 的 `buildRoutes` 算出要走 VPN 的網段，兩個 App 直接套用。
 - **阻擋內容**要用的 DNS 在 `ui/index.html` 的 `FILTERS`，連線時取代設定檔裡的 DNS，和伺服器無關。
+- **App 內更新**查 GitHub 最新的 Release（`pc/update.go`、`android/.../Updater.java`），所以標籤要是 `vX.Y.Z`，附檔要叫 `VPN.exe`、`VPN.apk`。下載後核對 GitHub 提供的 SHA-256；APK 另外由 Android 核對簽章，`VPN.exe` 沒有簽章。改到自己的專案發布時，兩個檔案裡的網址也要改。
 - **伺服器**的防火牆規則都放在 `VPN-` 開頭的鏈，服務停止時移除。管理 API 用沒有登入權限的 `vpn` 帳號執行，只保留網路管理權限。
 - **每月用量上限**（`server/quota.go`）由 `vpn-quota.timer` 每 5 分鐘用 root 執行 `vpnctl quota check`，累加 `vpn0` 介面的流量。資料在只有 root 能讀寫的 `/var/lib/vpn-quota`，管理 API 改不到。
 - **Windows** 的背景服務用 SYSTEM 權限，程式和設定在 `C:\Program Files\VPN`，一般程式改不了；介面用具名管道控制它，只有安裝時的 Windows 帳號能用。斷線保護和 DNS 防外洩用 Windows 篩選平台，服務結束時規則自動消失。

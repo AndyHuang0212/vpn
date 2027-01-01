@@ -8,7 +8,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-const version = "1.2.0"
+const version = "1.3.0"
 
 func main() {
 	cmd := ""
@@ -21,6 +21,12 @@ func main() {
 		runUI(true)
 	case "tray":
 		runUI(false)
+	case "updated": // 更新完成後由舊版開啟
+		pid := ""
+		if len(os.Args) > 2 {
+			pid = os.Args[2]
+		}
+		afterUpdate(pid)
 	case "service":
 		err = runService()
 		if err != nil {
